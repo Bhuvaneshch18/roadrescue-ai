@@ -5,6 +5,7 @@ build
 .DS_Store
 *.log
 *.tsbuildinfo
+.netlify
 
 # Environment secrets — NEVER commit real keys
 .env
