@@ -36,9 +36,10 @@ npm install
 npm run dev
 ```
 
-## Deployment (Vercel)
+## Deployment (Netlify or Vercel)
 
-- Root `vercel.json` builds `client/` (`client/dist`) with SPA rewrites and security headers (`nosniff`, `SAMEORIGIN`, `strict-origin-when-cross-origin`, `Permissions-Policy`).
+- **Netlify:** Root [netlify.toml](netlify.toml) + `client/public/_redirects` configure `base = "client"`, `publish = "dist"`, SPA fallback (`/* -> /index.html 200`), and HTTP security headers. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_URL` in Netlify Site configuration → Environment variables.
+- **Vercel:** Root `vercel.json` builds `client/` (`client/dist`) with SPA rewrites and security headers (`nosniff`, `SAMEORIGIN`, `strict-origin-when-cross-origin`, `Permissions-Policy`).
 - Set these environment variables in Vercel Project Settings:
   - `VITE_SUPABASE_URL` = `https://potrcjqkxlmzbfossgqf.supabase.co`
   - `VITE_SUPABASE_ANON_KEY` = your Supabase publishable/anon key
