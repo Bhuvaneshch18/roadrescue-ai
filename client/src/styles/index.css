@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --bg-deep: #080a0d;
+  --bg-page: #0c0e11;
+  --bg-card: #13161b;
+  --bg-raised: #1a1e24;
+  --bg-hover: #222730;
+  --border-subtle: rgba(239, 242, 246, 0.08);
+  --border-strong: rgba(239, 242, 246, 0.15);
+
+  --ink-primary: #eff2f6;
+  --ink-secondary: #b0b8c4;
+  --ink-muted: #8c95a3;
+  --ink-on-amber: #111316;
+
+  --accent-amber: #f5a524;
+  --accent-amber-hover: #ffb63e;
+  --accent-amber-soft: rgba(245, 165, 36, 0.12);
+  --sos-red: #d9383e;
+  --sos-red-hover: #eb474d;
+  --sos-red-soft: rgba(217, 56, 62, 0.14);
+  --ev-blue: #56a2f5;
+  --ev-blue-soft: rgba(86, 162, 245, 0.14);
+  --safe-green: #24b881;
+  --safe-green-soft: rgba(36, 184, 129, 0.14);
+
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.font-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selective glass ONLY over real visual depth (3D scene, map overlay, sticky header) */
+.glass-depth {
+  background: rgba(19, 22, 27, 0.76); /* avoid-ai-design-ignore: K3 glass strictly over 3D/map layers per brief */
+  backdrop-filter: blur(16px) saturate(140%); /* avoid-ai-design-ignore: K3 glass strictly over 3D/map layers */
+  -webkit-backdrop-filter: blur(16px) saturate(140%); /* avoid-ai-design-ignore: K3 glass strictly over 3D/map layers */
+  border: 1px solid rgba(239, 242, 246, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.surface-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.surface-raised {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+/* Native accessible <dialog> styling per modern-web-guidance */
+dialog.rr-dialog {
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  max-width: min(560px, calc(100vw - 32px));
+  width: 100%;
+  margin: auto;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.45),
+    0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+dialog.rr-dialog::backdrop {
+  background: rgba(8, 10, 13, 0.72);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.rr-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+/* Focus rings — WCAG 2.4.13 */
+:is(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+}
+
+/* Ensure touch inputs stay >= 16px on phones to stop iOS zoom */
+@media (max-width: 767px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Subtle dark map tile adaptation for Leaflet */
+.leaflet-container {
+  background: #0d1015 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.rr-dark-tiles .leaflet-tile-pane {
+  filter: brightness(0.76) contrast(1.06) saturate(0.72);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #1a1e24 !important;
+  color: #eff2f6 !important;
+  border: 1px solid rgba(239, 242, 246, 0.14);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .rr-motion-only {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+}

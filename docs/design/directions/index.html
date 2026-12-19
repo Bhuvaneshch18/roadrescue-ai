@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoadRescue AI — Visual Direction Comparison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --shell-bg: #eef0f2;
+      --shell-surface: #ffffff;
+      --shell-border: rgba(17, 19, 22, 0.10);
+      --shell-ink: #15181c;
+      --shell-muted: #525963;
+      --shell-accent: #1557b0;
+      --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--shell-bg);
+      color: var(--shell-ink);
+      font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    button, input { font-family: inherit; }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--shell-ink);
+      outline-offset: 2px;
+    }
+
+    /* Comparison Harness Chrome */
+    .harness-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(238, 240, 242, 0.94); /* avoid-ai-design-ignore: K3 sticky header over scrolling cards */
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--shell-border);
+    }
+
+    .harness-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .harness-title h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .harness-title p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--shell-muted);
+    }
+
+    .harness-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--shell-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .seg-btn:hover { color: var(--shell-ink); }
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: #15181c;
+      color: #ffffff;
+    }
+
+    .seg-btn:active { transform: scale(0.97); }
+
+    .motion-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--shell-surface);
+      color: var(--shell-ink);
+      border: 1px solid var(--shell-border);
+      border-radius: 9px;
+      padding: 6px 12px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .motion-toggle:active { transform: scale(0.97); }
+
+    /* Grid Stage */
+    .stage {
+      padding: 24px;
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+
+    .directions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .directions-grid[data-view="a"] { grid-template-columns: minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+    .directions-grid[data-view="b"] { grid-template-columns: minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+    .directions-grid[data-view="c"] { grid-template-columns: minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+
+    .directions-grid[data-view="a"] .dir-col:not([data-dir="a"]),
+    .directions-grid[data-view="b"] .dir-col:not([data-dir="b"]),
+    .directions-grid[data-view="c"] .dir-col:not([data-dir="c"]) {
+      display: none;
+    }
+
+    @media (max-width: 1220px) {
+      .directions-grid[data-view="all"] {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 960px;
+        margin: 0 auto;
+      }
+    }
+
+    .dir-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dir-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--shell-border);
+      min-height: 610px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .directions-grid[data-view="a"] .dir-frame,
+    .directions-grid[data-view="b"] .dir-frame,
+    .directions-grid[data-view="c"] .dir-frame {
+      min-height: 690px;
+    }
+
+    .dir-meta {
+      padding: 16px 20px;
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dir-meta-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dir-meta h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .dir-meta .tag-rec {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--shell-accent);
+    }
+
+    .dir-meta p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--shell-muted);
+      line-height: 1.5;
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--shell-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .swatch i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(17, 19, 22, 0.20);
+    }
+
+    /* Shared Canvas Vehicle Container */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 250px;
+      cursor: grab;
+      touch-action: none;
+      isolation: isolate;
+    }
+
+    .canvas-wrap:active { cursor: grabbing; }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-size: 12px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* =======================================================
+       DIRECTION A: NIGHT-HIGHWAY COCKPIT
+       Asphalt graphite, Safety Amber, selective frosted glass
+       ======================================================= */
+    .theme-a {
+      background: #0c0e11;
+      color: #eff2f6;
+      font-family: 'Barlow', -apple-system, sans-serif;
+    }
+
+    .theme-a .nav-a {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(12, 14, 17, 0.72); /* avoid-ai-design-ignore: K3 nav over live 3D canvas */
+      backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-links-inline {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: #9ba3af;
+    }
+
+    .directions-grid[data-view="all"] .nav-links-inline { display: none; }
+
+    .btn-sos-a {
+      appearance: none;
+      border: 1px solid rgba(229, 72, 77, 0.45);
+      background: #c93338;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      min-height: 36px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 150ms ease;
+    }
+
+    .theme-a .hero-a {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(62% 48% at 58% 48%, rgba(245, 165, 36, 0.10), transparent 72%),
+        linear-gradient(180deg, #0c0e11 0%, #12151a 56%, #0c0e11 100%);
+    }
+
+    .theme-a .canvas-stage-a {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .theme-a .hero-overlay-a {
+      position: relative;
+      z-index: 2;
+      padding: 24px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      pointer-events: none;
+    }
+
+    .theme-a .hero-copy-a {
+      max-width: 440px;
+      pointer-events: auto;
+    }
+
+    .theme-a .hero-copy-a h3 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 3vw, 46px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.022em;
+      text-wrap: balance;
+    }
+
+    .theme-a .hero-copy-a p {
+      margin: 0;
+      font-size: 14px;
+      color: #a1a9b5;
+      max-width: 40ch;
+      text-wrap: pretty;
+    }
+
+    .theme-a .cockpit-hud {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(19, 22, 27, 0.78); /* avoid-ai-design-ignore: K3 brief asks for glass card over live 3D scene */
+      backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .theme-a .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .theme-a .hud-prompt {
+      flex: 1 1 200px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f1216;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 9px;
+      padding: 0 6px 0 12px;
+      min-height: 44px;
+    }
+
+    .theme-a .hud-prompt input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: #eff2f6;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .theme-a .hud-prompt input::placeholder { color: #8c94a0; }
+
+    .btn-amber {
+      appearance: none;
+      border: 0;
+      background: #f5a524;
+      color: #111316;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      min-height: 34px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease;
+    }
+
+    .theme-a .hud-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: #9ba3af;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .theme-a .hud-meta strong {
+      color: #eff2f6;
+      font-weight: 500;
+    }
+
+    .theme-a .hud-code {
+      color: #f5a524;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =======================================================
+       DIRECTION B: TOURING ATLAS
+       Cool map alabaster, Highway Sign Blue, Newsreader + Public Sans
+       ======================================================= */
+    .theme-b {
+      background: #f2f4f1;
+      color: #151a20;
+      font-family: 'Public Sans', -apple-system, sans-serif;
+    }
+
+    .theme-b .nav-b {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: #ffffff;
+      border-bottom: 1px solid rgba(21, 26, 32, 0.09);
+    }
+
+    .btn-sos-b {
+      appearance: none;
+      border: 1px solid #b52424;
+      background: #c92a2a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      min-height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-b .body-b {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      gap: 16px;
+      background-image:
+        radial-gradient(circle at 82% 28%, rgba(21, 87, 176, 0.06), transparent 55%),
+        repeating-radial-gradient(circle at 88% 72%, transparent 0, transparent 28px, rgba(21, 26, 32, 0.03) 29px, transparent 30px);
+    }
+
+    .directions-grid[data-view="b"] .body-b {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 28px;
+      padding: 36px;
+      align-items: center;
+    }
+
+    .theme-b .copy-b h3 {
+      margin: 0 0 10px;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: #14191f;
+      text-wrap: balance;
+    }
+
+    .theme-b .copy-b p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: #4f5964;
+      max-width: 44ch;
+      text-wrap: pretty;
+    }
+
+    .theme-b .actions-b {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-blue {
+      appearance: none;
+      border: 0;
+      background: #1557b0;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 16px;
+      min-height: 44px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-ghost-b {
+      appearance: none;
+      border: 1px solid rgba(21, 26, 32, 0.16);
+      background: #ffffff;
+      color: #151a20;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .theme-b .plinth-b {
+      background: #ffffff;
+      border: 1px solid rgba(21, 26, 32, 0.10);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 240px;
+      box-shadow:
+        0 1px 1px rgba(15, 23, 42, 0.04),
+        0 2px 2px rgba(15, 23, 42, 0.04),
+        0 4px 4px rgba(15, 23, 42, 0.04),
+        0 8px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .theme-b .plinth-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-top: 1px solid rgba(21, 26, 32, 0.08);
+      background: #f8faf8;
+      font-size: 12px;
+      color: #4f5964;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .theme-b .plinth-bar strong { color: #14191f; font-weight: 600; }
+
+    .theme-b .route-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid rgba(21, 26, 32, 0.09);
+      margin-top: 14px;
+    }
+
+    .theme-b .route-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(21, 26, 32, 0.07);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .theme-b .route-row span:last-child {
+      color: #1557b0;
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =======================================================
+       DIRECTION C: ANODIZED SERVICE BAY
+       Brushed aluminum, white instrument panels, Diagnostic Teal
+       ======================================================= */
+    .theme-c {
+      background: #e5e8ec;
+      color: #111316;
+      font-family: 'DM Sans', -apple-system, sans-serif;
+    }
+
+    .theme-c .nav-c {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: #14171b;
+      color: #f0f3f6;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-sos-c {
+      appearance: none;
+      border: 0;
+      background: #d93025;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-c .bay-grid {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .directions-grid[data-view="c"] .bay-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      gap: 14px;
+      padding: 20px;
+    }
+
+    .theme-c .bay-panel {
+      background: #ffffff;
+      border: 1px solid rgba(17, 19, 22, 0.12);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .theme-c .bay-head {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid rgba(17, 19, 22, 0.08);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .theme-c .bay-head h3 {
+      margin: 0;
+      font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+      font-size: clamp(28px, 2.8vw, 42px);
+      font-weight: 600;
+      line-height: 0.98;
+      letter-spacing: -0.01em;
+    }
+
+    .theme-c .xray-btn {
+      appearance: none;
+      border: 1px solid rgba(11, 110, 117, 0.35);
+      background: #eef6f7;
+      color: #0b6e75;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      min-height: 32px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-c .xray-btn[aria-pressed="true"] {
+      background: #0b6e75;
+      color: #fff;
+    }
+
+    .theme-c .bay-canvas-box {
+      position: relative;
+      flex: 1;
+      min-height: 250px;
+      background: #f5f7f8;
+      display: flex;
+    }
+
+    .theme-c .spec-panel {
+      background: #ffffff;
+      border: 1px solid rgba(17, 19, 22, 0.12);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .theme-c .spec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .theme-c .spec-head h4 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .theme-c .spec-score {
+      font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+      font-size: 32px;
+      font-weight: 600;
+      color: #0b6e75;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .theme-c .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .theme-c .bar-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 30px;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: #464e58;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .theme-c .bar-track {
+      height: 6px;
+      background: #e5e8ec;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .theme-c .bar-fill {
+      height: 100%;
+      background: #0b6e75;
+      border-radius: 3px;
+    }
+
+    .theme-c .bar-fill.amber { background: #b47800; }
+
+    .theme-c .btn-teal {
+      appearance: none;
+      border: 0;
+      background: #0b6e75;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .vehicle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .veh-chip {
+      appearance: none;
+      border: 1px solid rgba(140, 150, 165, 0.25);
+      background: transparent;
+      color: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      min-height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .veh-chip[aria-pressed="true"] {
+      opacity: 1;
+      border-color: currentColor;
+      background: rgba(128, 128, 128, 0.14);
+    }
+
+    .theme-a .veh-chip[aria-pressed="true"] {
+      border-color: #f5a524;
+      color: #f5a524;
+      background: rgba(245, 165, 36, 0.12);
+    }
+
+    .theme-b .veh-chip[aria-pressed="true"] {
+      border-color: #1557b0;
+      color: #1557b0;
+      background: rgba(21, 87, 176, 0.08);
+    }
+
+    .theme-c .veh-chip[aria-pressed="true"] {
+      border-color: #0b6e75;
+      color: #0b6e75;
+      background: rgba(11, 110, 117, 0.08);
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--shell-border);
+      background: var(--shell-surface);
+      font-size: 13px;
+      color: var(--shell-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="harness-header">
+    <div class="harness-title">
+      <h1>RoadRescue AI — Visual Direction Exploration</h1>
+      <p>Three genuinely distinct directions with live interactive 3D vehicles (drag any canvas to orbit). Choose one to lock Figma tokens and full app build.</p>
+    </div>
+    <div class="harness-controls">
+      <div class="seg-group" role="group" aria-label="View layout">
+        <button type="button" class="seg-btn" data-view-btn="all" aria-pressed="true">Side by side</button>
+        <button type="button" class="seg-btn" data-view-btn="a" aria-pressed="false">A Cockpit</button>
+        <button type="button" class="seg-btn" data-view-btn="b" aria-pressed="false">B Atlas</button>
+        <button type="button" class="seg-btn" data-view-btn="c" aria-pressed="false">C Service Bay</button>
+      </div>
+      <div class="seg-group" role="group" aria-label="Vehicle category">
+        <button type="button" class="seg-btn" data-veh-btn="ev" aria-pressed="true">EV</button>
+        <button type="button" class="seg-btn" data-veh-btn="car" aria-pressed="false">Car</button>
+        <button type="button" class="seg-btn" data-veh-btn="bike" aria-pressed="false">Two-wheeler</button>
+        <button type="button" class="seg-btn" data-veh-btn="bus" aria-pressed="false">Bus</button>
+        <button type="button" class="seg-btn" data-veh-btn="truck" aria-pressed="false">Truck</button>
+      </div>
+      <button type="button" class="motion-toggle" id="motionToggle">Pause 3D rotation</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="directions-grid" id="directionsGrid" data-view="all">
+      <!-- DIRECTION A -->
+      <article class="dir-col" data-dir="a">
+        <div class="dir-frame theme-a">
+          <nav class="nav-a">
+            <span class="brand-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5a524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+                <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+              </svg>
+              RoadRescue AI
+            </span>
+            <div class="nav-links-inline">
+              <span>Overview</span>
+              <span>Diagnose</span>
+              <span>Journey</span>
+              <span>Services</span>
+              <span>Requests</span>
+            </div>
+            <button type="button" class="btn-sos-a">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              SOS
+            </button>
+          </nav>
+
+          <div class="hero-a">
+            <div class="canvas-stage-a">
+              <div class="canvas-wrap" data-scene="a">
+                <canvas id="canvasA" aria-label="Interactive 3D vehicle scene in Night-Highway Cockpit style"></canvas>
+                <span class="drag-hint" style="color: rgba(239, 242, 246, 0.56); top: 12px; bottom: auto;">Drag to orbit 3D</span>
+              </div>
+            </div>
+
+            <div class="hero-overlay-a">
+              <div class="hero-copy-a">
+                <h3>Roadside intelligence when something feels wrong</h3>
+                <p>Software-only symptom triage, route readiness checks, and verified mechanic, towing, EV charging, and spare-parts dispatch.</p>
+              </div>
+
+              <div class="cockpit-hud">
+                <div class="hud-row">
+                  <div class="hud-prompt">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ba3af" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" placeholder="Describe a noise, warning light, or fault" aria-label="Describe a vehicle symptom" />
+                    <button type="button" class="btn-amber">Analyze</button>
+                  </div>
+                </div>
+                <div class="hud-row">
+                  <div class="hud-meta">
+                    <span>Selected: <strong class="veh-label">EV Sedan</strong></span>
+                    <span>Mode: <strong>Demo (no OBD-II)</strong></span>
+                    <span class="hud-code">REQ-SAMPLE</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dir-meta">
+          <div class="dir-meta-top">
+            <h2>A. Night-Highway Cockpit</h2>
+            <span class="tag-rec">Recommended for roadside clarity</span>
+          </div>
+          <p>Dark asphalt-graphite instrument world (not slate navy) built for night breakdowns. Selective frosted glass appears only over live 3D scenes and Leaflet maps; Barlow typography pairs with tabular IBM Plex Mono IDs.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#0c0e11"></i>#0C0E11</span>
+            <span class="swatch"><i style="background:#15181e"></i>#15181E</span>
+            <span class="swatch"><i style="background:#f5a524"></i>#F5A524</span>
+            <span class="swatch"><i style="background:#56a2f5"></i>#56A2F5</span>
+            <span class="swatch"><i style="background:#c93338"></i>#C93338</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- DIRECTION B -->
+      <article class="dir-col" data-dir="b">
+        <div class="dir-frame theme-b">
+          <nav class="nav-b">
+            <span class="brand-mark" style="color:#14191f">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1557b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+              RoadRescue AI
+            </span>
+            <div class="nav-links-inline" style="color:#4f5964">
+              <span>Overview</span>
+              <span>Diagnose</span>
+              <span>Journey</span>
+              <span>Services</span>
+              <span>Requests</span>
+            </div>
+            <button type="button" class="btn-sos-b">Emergency SOS</button>
+          </nav>
+
+          <div class="body-b">
+            <div class="copy-b">
+              <h3>Understand the fault before you call the highway tow</h3>
+              <p>Built like a calm daytime road atlas: check reported symptoms, plan route stops with charging coverage, and compare transparent quotations before work begins.</p>
+              <div class="actions-b">
+                <button type="button" class="btn-blue">Start symptom check</button>
+                <button type="button" class="btn-ghost-b">Plan journey</button>
+              </div>
+              <div class="route-list" aria-label="Sample corridor coverage">
+                <div class="route-row"><span>EV Fast Charging corridor</span><span>Sample (4 stops)</span></div>
+                <div class="route-row"><span>Verified towing coverage</span><span>Sample (2 units)</span></div>
+                <div class="route-row"><span>Official emergency line</span><span>Dial 112</span></div>
+              </div>
+            </div>
+
+            <div class="plinth-b">
+              <div class="canvas-wrap" data-scene="b">
+                <canvas id="canvasB" aria-label="Interactive 3D vehicle scene in Touring Atlas style"></canvas>
+                <span class="drag-hint" style="color:#55606c">Drag to orbit 3D</span>
+              </div>
+              <div class="plinth-bar">
+                <span>Profile: <strong class="veh-label">EV Sedan</strong></span>
+                <span>No OBD-II required</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dir-meta">
+          <div class="dir-meta-top">
+            <h2>B. Touring Atlas</h2>
+          </div>
+          <p>Daylight cartography aesthetic inspired by interstate road signage and printed touring guides. Cool alabaster ground, Newsreader serif headlines paired with Public Sans UI, subtle topographic rings, crisp flat shadows.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#f2f4f1"></i>#F2F4F1</span>
+            <span class="swatch"><i style="background:#ffffff"></i>#FFFFFF</span>
+            <span class="swatch"><i style="background:#1557b0"></i>#1557B0</span>
+            <span class="swatch"><i style="background:#0e7c66"></i>#0E7C66</span>
+            <span class="swatch"><i style="background:#c92a2a"></i>#C92A2A</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- DIRECTION C -->
+      <article class="dir-col" data-dir="c">
+        <div class="dir-frame theme-c">
+          <nav class="nav-c">
+            <span class="brand-mark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#36b5be" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <path d="M9 12h6M12 9v6"/>
+              </svg>
+              RoadRescue AI
+            </span>
+            <div class="nav-links-inline" style="color:#a9b3be">
+              <span>Overview</span>
+              <span>Diagnose</span>
+              <span>Journey</span>
+              <span>Services</span>
+              <span>Parts</span>
+            </div>
+            <button type="button" class="btn-sos-c">SOS Dispatch</button>
+          </nav>
+
+          <div class="bay-grid">
+            <section class="bay-panel">
+              <div class="bay-head">
+                <div>
+                  <h3>DIAGNOSTIC SERVICE BAY</h3>
+                </div>
+                <button type="button" class="xray-btn" id="xrayToggle" aria-pressed="true">Wireframe X-ray</button>
+              </div>
+              <div class="bay-canvas-box">
+                <div class="canvas-wrap" data-scene="c">
+                  <canvas id="canvasC" aria-label="Interactive 3D diagnostic vehicle scene in Anodized Service Bay style"></canvas>
+                  <span class="drag-hint" style="color:#464e58">Drag to orbit 3D</span>
+                </div>
+              </div>
+            </section>
+
+            <aside class="spec-panel">
+              <div class="spec-head">
+                <h4>Sample Match Score</h4>
+                <span class="spec-score">84</span>
+              </div>
+              <div class="bar-list">
+                <div class="bar-row"><span>Expertise (30%)</span><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div><span>92</span></div>
+                <div class="bar-row"><span>Distance (20%)</span><div class="bar-track"><div class="bar-fill" style="width:76%"></div></div><span>76</span></div>
+                <div class="bar-row"><span>Availability (20%)</span><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><span>88</span></div>
+                <div class="bar-row"><span>Price fit (15%)</span><div class="bar-track"><div class="bar-fill amber" style="width:74%"></div></div><span>74</span></div>
+                <div class="bar-row"><span>Reliability (15%)</span><div class="bar-track"><div class="bar-fill" style="width:81%"></div></div><span>81</span></div>
+              </div>
+              <div class="vehicle-bar" style="font-size:12px;color:#464e58">
+                Active chassis: <strong class="veh-label" style="margin-left:4px;color:#111316">EV Sedan</strong>
+              </div>
+              <button type="button" class="btn-teal">Inspect provider formula</button>
+            </aside>
+          </div>
+        </div>
+
+        <div class="dir-meta">
+          <div class="dir-meta-top">
+            <h2>C. Anodized Service Bay</h2>
+          </div>
+          <p>Workshop engineering aesthetic inspired by European diagnostic bays and parts catalogues. Brushed aluminum surfaces, tight structural radii, Barlow Condensed titles, interactive 3D wireframe X-ray chassis mode, and zero glass blur.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#e5e8ec"></i>#E5E8EC</span>
+            <span class="swatch"><i style="background:#ffffff"></i>#FFFFFF</span>
+            <span class="swatch"><i style="background:#0b6e75"></i>#0B6E75</span>
+            <span class="swatch"><i style="background:#b47800"></i>#B47800</span>
+            <span class="swatch"><i style="background:#d93025"></i>#D93025</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="footer-note">
+      <span><strong>Note:</strong> All match scores, labels, and request tags above are explicitly marked as sample comparison data — zero fake live telemetry or fabricated KPIs.</span>
+      <span>Once you pick A, B, C (or a hybrid), I will lock the tokens into Figma, apply the live Supabase schema + RLS migrations, and build the full React + Three.js + Express application.</span>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let autoRotate = !reducedQuery.matches;
+      let activeVehicle = 'ev';
+      let xrayOn = true;
+
+      const VEH_LABELS = {
+        ev: 'EV Sedan',
+        car: 'Sedan Car',
+        bike: 'Two-Wheeler',
+        bus: 'Transit Bus',
+        truck: 'Cargo Truck',
+      };
+
+      // Build simple 3D boxes + cylinders as quads for crisp real-time perspective rendering
+      function makeBox(cx, cy, cz, sx, sy, sz, color, part = 'body') {
+        const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+        const v = [
+          [cx - hx, cy - hy, cz - hz],
+          [cx + hx, cy - hy, cz - hz],
+          [cx + hx, cy + hy, cz - hz],
+          [cx - hx, cy + hy, cz - hz],
+          [cx - hx, cy - hy, cz + hz],
+          [cx + hx, cy - hy, cz + hz],
+          [cx + hx, cy + hy, cz + hz],
+          [cx - hx, cy + hy, cz + hz],
+        ];
+        const faces = [
+          [0, 1, 2, 3], // back
+          [5, 4, 7, 6], // front
+          [4, 0, 3, 7], // left
+          [1, 5, 6, 2], // right
+          [3, 2, 6, 7], // top
+          [4, 5, 1, 0], // bottom
+        ];
+        return faces.map(f => ({ pts: f.map(i => v[i]), color, part }));
+      }
+
+      function makeWheel(cx, cy, cz, r, w, color) {
+        const segs = 12;
+        const faces = [];
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          const x0 = Math.cos(a0) * r, y0 = Math.sin(a0) * r;
+          const x1 = Math.cos(a1) * r, y1 = Math.sin(a1) * r;
+          faces.push({
+            pts: [
+              [cx + x0, cy + y0, cz - w / 2],
+              [cx + x1, cy + y1, cz - w / 2],
+              [cx + x1, cy + y1, cz + w / 2],
+              [cx + x0, cy + y0, cz + w / 2],
+            ],
+            color,
+            part: 'wheel',
+          });
+        }
+        // Hubcaps
+        const leftCap = [], rightCap = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          leftCap.push([cx + Math.cos(a) * r * 0.96, cy + Math.sin(a) * r * 0.96, cz - w / 2]);
+          rightCap.push([cx + Math.cos(a) * r * 0.96, cy + Math.sin(a) * r * 0.96, cz + w / 2]);
+        }
+        faces.push({ pts: leftCap.reverse(), color: '#2b3038', part: 'wheelRim' });
+        faces.push({ pts: rightCap, color: '#2b3038', part: 'wheelRim' });
+        return faces;
+      }
+
+      function buildVehicle(type, palette) {
+        const out = [];
+        const add = arr => arr.forEach(f => out.push(f));
+        const body = palette.body;
+        const glass = palette.glass;
+        const trim = palette.trim;
+        const head = palette.head;
+        const tail = palette.tail;
+        const tire = palette.tire;
+        const accent = palette.accent;
+
+        if (type === 'ev') {
+          add(makeBox(0, -0.05, 0, 3.6, 0.56, 1.56, body, 'body'));
+          add(makeBox(0.08, 0.44, 0, 2.02, 0.46, 1.38, glass, 'glass'));
+          add(makeBox(0.1, 0.67, 0, 1.48, 0.08, 1.24, body, 'roof'));
+          add(makeBox(1.81, -0.02, 0, 0.06, 0.14, 1.32, head, 'light'));
+          add(makeBox(-1.81, 0.06, 0, 0.06, 0.12, 1.32, tail, 'tail'));
+          add(makeBox(0, -0.34, 0, 2.1, 0.08, 1.25, accent, 'battery'));
+          add(makeWheel(-1.14, -0.36, -0.78, 0.34, 0.24, tire));
+          add(makeWheel(-1.14, -0.36, 0.78, 0.34, 0.24, tire));
+          add(makeWheel(1.14, -0.36, -0.78, 0.34, 0.24, tire));
+          add(makeWheel(1.14, -0.36, 0.78, 0.34, 0.24, tire));
+        } else if (type === 'car') {
+          add(makeBox(0, -0.08, 0, 3.7, 0.52, 1.58, body, 'body'));
+          add(makeBox(-0.18, 0.42, 0, 1.92, 0.48, 1.38, glass, 'glass'));
+          add(makeBox(-0.18, 0.66, 0, 1.42, 0.08, 1.26, body, 'roof'));
+          add(makeBox(1.86, -0.02, -0.5, 0.06, 0.16, 0.34, head, 'light'));
+          add(makeBox(1.86, -0.02, 0.5, 0.06, 0.16, 0.34, head, 'light'));
+          add(makeBox(-1.86, 0.02, -0.5, 0.06, 0.16, 0.34, tail, 'tail'));
+          add(makeBox(-1.86, 0.02, 0.5, 0.06, 0.16, 0.34, tail, 'tail'));
+          add(makeBox(1.86, -0.22, 0, 0.06, 0.14, 0.68, trim, 'trim'));
+          add(makeWheel(-1.16, -0.36, -0.78, 0.33, 0.24, tire));
+          add(makeWheel(-1.16, -0.36, 0.78, 0.33, 0.24, tire));
+          add(makeWheel(1.16, -0.36, -0.78, 0.33, 0.24, tire));
+          add(makeWheel(1.16, -0.36, 0.78, 0.33, 0.24, tire));
+        } else if (type === 'bike') {
+          add(makeBox(0, 0.08, 0, 1.35, 0.42, 0.34, body, 'body'));
+          add(makeBox(0.32, 0.36, 0, 0.66, 0.26, 0.36, accent, 'tank'));
+          add(makeBox(-0.46, 0.30, 0, 0.68, 0.14, 0.30, trim, 'seat'));
+          add(makeBox(0.76, 0.56, 0, 0.16, 0.16, 0.88, trim, 'bar'));
+          add(makeBox(0.86, 0.38, 0, 0.10, 0.18, 0.22, head, 'light'));
+          add(makeBox(-0.88, 0.28, 0, 0.08, 0.10, 0.18, tail, 'tail'));
+          add(makeWheel(-0.92, -0.28, 0, 0.40, 0.18, tire));
+          add(makeWheel(0.92, -0.28, 0, 0.40, 0.18, tire));
+        } else if (type === 'bus') {
+          add(makeBox(0, 0.26, 0, 4.4, 1.35, 1.56, body, 'body'));
+          add(makeBox(0, 0.50, 0, 4.02, 0.52, 1.60, glass, 'glass'));
+          add(makeBox(2.22, 0.40, 0, 0.04, 0.72, 1.36, glass, 'glass'));
+          add(makeBox(2.22, -0.22, -0.52, 0.06, 0.18, 0.28, head, 'light'));
+          add(makeBox(2.22, -0.22, 0.52, 0.06, 0.18, 0.28, head, 'light'));
+          add(makeBox(-2.22, -0.18, 0, 0.06, 0.18, 1.3, tail, 'tail'));
+          add(makeBox(0, 0.98, 0, 2.2, 0.14, 0.95, trim, 'ac'));
+          add(makeWheel(-1.38, -0.45, -0.78, 0.35, 0.24, tire));
+          add(makeWheel(-1.38, -0.45, 0.78, 0.35, 0.24, tire));
+          add(makeWheel(1.38, -0.45, -0.78, 0.35, 0.24, tire));
+          add(makeWheel(1.38, -0.45, 0.78, 0.35, 0.24, tire));
+        } else {
+          // Cargo truck
+          add(makeBox(1.42, 0.14, 0, 1.18, 1.04, 1.48, body, 'body'));
+          add(makeBox(1.62, 0.34, 0, 0.84, 0.42, 1.52, glass, 'glass'));
+          add(makeBox(-0.62, 0.28, 0, 2.75, 1.32, 1.58, accent, 'cargo'));
+          add(makeBox(0, -0.26, 0, 3.85, 0.24, 1.18, trim, 'chassis'));
+          add(makeBox(2.02, -0.20, -0.5, 0.06, 0.16, 0.26, head, 'light'));
+          add(makeBox(2.02, -0.20, 0.5, 0.06, 0.16, 0.26, head, 'light'));
+          add(makeBox(-2.01, -0.16, 0, 0.06, 0.14, 1.32, tail, 'tail'));
+          add(makeWheel(-1.35, -0.44, -0.76, 0.35, 0.26, tire));
+          add(makeWheel(-1.35, -0.44, 0.76, 0.35, 0.26, tire));
+          add(makeWheel(-0.56, -0.44, -0.76, 0.35, 0.26, tire));
+          add(makeWheel(-0.56, -0.44, 0.76, 0.35, 0.26, tire));
+          add(makeWheel(1.44, -0.44, -0.76, 0.35, 0.26, tire));
+          add(makeWheel(1.44, -0.44, 0.76, 0.35, 0.26, tire));
+        }
+        return out;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function shadeColor(hex, factor) {
+        const [r, g, b] = hexToRgb(hex);
+        const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+        return `rgb(${clamp(r * factor)}, ${clamp(g * factor)}, ${clamp(b * factor)})`;
+      }
+
+      function rotPoint(p, yaw, pitch) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = p[0] * cy - p[2] * sy;
+        const z1 = p[0] * sy + p[2] * cy;
+        const y2 = p[1] * cp - z1 * sp;
+        const z2 = p[1] * sp + z1 * cp;
+        return [x1, y2, z2];
+      }
+
+      const scenes = [
+        {
+          id: 'canvasA',
+          mode: 'a',
+          yaw: -0.68,
+          pitch: 0.34,
+          palette: {
+            bgRing: 'rgba(245, 165, 36, 0.24)',
+            bgRing2: 'rgba(86, 162, 245, 0.22)',
+            shadow: 'rgba(0, 0, 0, 0.52)',
+            body: '#2c3440',
+            roof: '#3a4454',
+            glass: '#182436',
+            trim: '#1d2229',
+            head: '#ffe4a8',
+            tail: '#e5484d',
+            tire: '#12151a',
+            accent: '#56a2f5',
+            wire: 'rgba(245, 165, 36, 0.28)',
+            edge: 'rgba(255, 255, 255, 0.14)',
+          },
+          offsetY: 0.08,
+        },
+        {
+          id: 'canvasB',
+          mode: 'b',
+          yaw: -0.62,
+          pitch: 0.32,
+          palette: {
+            bgRing: 'rgba(21, 87, 176, 0.18)',
+            bgRing2: 'rgba(14, 124, 102, 0.16)',
+            shadow: 'rgba(20, 25, 31, 0.16)',
+            body: '#d8e0e8',
+            roof: '#e7edf3',
+            glass: '#2c4c70',
+            trim: '#55606c',
+            head: '#f5b024',
+            tail: '#c92a2a',
+            tire: '#1f262e',
+            accent: '#1557b0',
+            edge: 'rgba(20, 25, 31, 0.20)',
+          },
+          offsetY: 0.02,
+        },
+        {
+          id: 'canvasC',
+          mode: 'c',
+          yaw: -0.74,
+          pitch: 0.38,
+          palette: {
+            bgRing: 'rgba(11, 110, 117, 0.22)',
+            bgRing2: 'rgba(180, 120, 0, 0.22)',
+            shadow: 'rgba(17, 19, 22, 0.14)',
+            body: '#cdd4dc',
+            roof: '#dce2e8',
+            glass: '#1f444a',
+            trim: '#434b55',
+            head: '#e59f00',
+            tail: '#d93025',
+            tire: '#181b20',
+            accent: '#0b6e75',
+            edge: 'rgba(11, 110, 117, 0.52)',
+          },
+          offsetY: 0.04,
+        },
+      ];
+
+      // Drag orbit setup
+      scenes.forEach(s => {
+        const canvas = document.getElementById(s.id);
+        s.canvas = canvas;
+        s.ctx = canvas.getContext('2d');
+        s.dragging = false;
+        const wrap = canvas.parentElement;
+        wrap.addEventListener('pointerdown', e => {
+          s.dragging = true;
+          s.lastX = e.clientX;
+          s.lastY = e.clientY;
+          wrap.setPointerCapture(e.pointerId);
+        });
+        wrap.addEventListener('pointermove', e => {
+          if (!s.dragging) return;
+          const dx = e.clientX - s.lastX;
+          const dy = e.clientY - s.lastY;
+          s.lastX = e.clientX;
+          s.lastY = e.clientY;
+          s.yaw += dx * 0.0085;
+          s.pitch = Math.max(0.12, Math.min(0.88, s.pitch + dy * 0.0065));
+        });
+        const stopDrag = () => { s.dragging = false; };
+        wrap.addEventListener('pointerup', stopDrag);
+        wrap.addEventListener('pointercancel', stopDrag);
+      });
+
+      function resizeCanvas(s) {
+        const rect = s.canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return false;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width * dpr);
+        const h = Math.round(rect.height * dpr);
+        if (s.canvas.width !== w || s.canvas.height !== h) {
+          s.canvas.width = w;
+          s.canvas.height = h;
+        }
+        s.w = rect.width;
+        s.h = rect.height;
+        s.dpr = dpr;
+        return true;
+      }
+
+      const lightDir = [0.46, 0.78, 0.42];
+      const ll = Math.hypot(...lightDir);
+      lightDir[0] /= ll; lightDir[1] /= ll; lightDir[2] /= ll;
+
+      function renderScene(s, t) {
+        if (!resizeCanvas(s)) return;
+        const ctx = s.ctx;
+        ctx.save();
+        ctx.scale(s.dpr, s.dpr);
+        ctx.clearRect(0, 0, s.w, s.h);
+
+        const cx = s.w * (s.mode === 'a' ? 0.56 : 0.5);
+        const cy = s.h * (s.mode === 'a' ? 0.48 : 0.56) + s.h * s.offsetY * 0;
+        const scale = Math.min(s.w, s.h) * (activeVehicle === 'bus' ? 0.145 : activeVehicle === 'truck' ? 0.15 : 0.178);
+        const bob = autoRotate ? Math.sin(t * 0.0022) * 0.025 : 0;
+
+        const project = p => {
+          const r = rotPoint([p[0], p[1] + bob, p[2]], s.yaw, s.pitch);
+          const dist = 9.0;
+          const persp = dist / (dist - r[2]);
+          return [cx + r[0] * scale * persp, cy - r[1] * scale * persp, r[2]];
+        };
+
+        // Ground turntable ring / coordinate grid
+        ctx.save();
+        const ringY = -0.68;
+        ctx.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          const pt = project([Math.cos(a) * 2.55, ringY, Math.sin(a) * 2.55]);
+          if (i === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        }
+        ctx.strokeStyle = s.palette.bgRing;
+        ctx.lineWidth = s.mode === 'c' ? 1.5 : 1.25;
+        ctx.stroke();
+
+        // Secondary scanning arc
+        const arcOffset = autoRotate ? t * 0.0008 : 0;
+        ctx.beginPath();
+        for (let i = 0; i <= 26; i++) {
+          const a = arcOffset + (i / 26) * 1.45;
+          const pt = project([Math.cos(a) * 2.85, ringY, Math.sin(a) * 2.85]);
+          if (i === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        }
+        ctx.strokeStyle = s.palette.bgRing2;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Ground shadow ellipse
+        ctx.beginPath();
+        for (let i = 0; i <= 32; i++) {
+          const a = (i / 32) * Math.PI * 2;
+          const sx = activeVehicle === 'bike' ? 1.25 : 2.15;
+          const sz = activeVehicle === 'bike' ? 0.48 : 1.1;
+          const pt = project([Math.cos(a) * sx, ringY + 0.02, Math.sin(a) * sz]);
+          if (i === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        }
+        ctx.fillStyle = s.palette.shadow;
+        ctx.fill();
+        ctx.restore();
+
+        // Vehicle faces sorted by painter depth
+        const faces = buildVehicle(activeVehicle, s.palette);
+        const projected = faces.map(f => {
+          const rp = f.pts.map(p => rotPoint([p[0], p[1] + bob, p[2]], s.yaw, s.pitch));
+          const avgZ = rp.reduce((sum, v) => sum + v[2], 0) / rp.length;
+          // Face normal for lighting
+          const a = [rp[1][0] - rp[0][0], rp[1][1] - rp[0][1], rp[1][2] - rp[0][2]];
+          const b = [rp[2][0] - rp[0][0], rp[2][1] - rp[0][1], rp[2][2] - rp[0][2]];
+          const nx = a[1] * b[2] - a[2] * b[1];
+          const ny = a[2] * b[0] - a[0] * b[2];
+          const nz = a[0] * b[1] - a[1] * b[0];
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          const dot = Math.max(-1, Math.min(1, (nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]) / nl));
+          const pp = f.pts.map(project);
+          return { f, pp, avgZ, shade: 0.72 + Math.max(0, dot) * 0.48 };
+        }).sort((a, b) => a.avgZ - b.avgZ);
+
+        const wireMode = s.mode === 'c' && xrayOn;
+        projected.forEach(({ f, pp, shade }) => {
+          ctx.beginPath();
+          pp.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+          ctx.closePath();
+
+          if (wireMode) {
+            ctx.fillStyle = f.part === 'glass' || f.part === 'battery'
+              ? 'rgba(11, 110, 117, 0.22)'
+              : f.part === 'light'
+                ? 'rgba(229, 159, 0, 0.72)'
+                : f.part === 'tail'
+                  ? 'rgba(217, 48, 37, 0.65)'
+                  : 'rgba(255, 255, 255, 0.34)';
+            ctx.fill();
+            ctx.strokeStyle = f.part === 'wheel' ? 'rgba(17, 19, 22, 0.42)' : s.palette.edge;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          } else {
+            const isEmissive = f.part === 'light' || f.part === 'tail' || f.part === 'battery';
+            ctx.fillStyle = isEmissive ? f.color : shadeColor(f.color, shade);
+            ctx.fill();
+            ctx.strokeStyle = s.palette.edge;
+            ctx.lineWidth = s.mode === 'a' ? 0.85 : 0.9;
+            ctx.stroke();
+          }
+        });
+
+        // Subtle diagnostic callout node on hood/battery
+        const nodePos = activeVehicle === 'ev'
+          ? project([0.1, 0.16, 0.86])
+          : project([1.1, 0.28, 0.42]);
+        const nodeLabel = activeVehicle === 'ev' ? 'Battery pack' : 'Front bay';
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(nodePos[0], nodePos[1], 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = s.mode === 'a' ? '#f5a524' : s.mode === 'b' ? '#1557b0' : '#0b6e75';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(nodePos[0], nodePos[1], 9, 0, Math.PI * 2);
+        ctx.strokeStyle = s.mode === 'a' ? 'rgba(245,165,36,0.45)' : s.mode === 'b' ? 'rgba(21,87,176,0.35)' : 'rgba(11,110,117,0.4)';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Leader line to label
+        const lx = nodePos[0] + 22;
+        const ly = nodePos[1] - 24;
+        ctx.beginPath();
+        ctx.moveTo(nodePos[0] + 5, nodePos[1] - 5);
+        ctx.lineTo(lx, ly);
+        ctx.lineTo(lx + 10, ly);
+        ctx.strokeStyle = s.mode === 'a' ? 'rgba(239,242,246,0.52)' : 'rgba(20,25,31,0.38)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.font = `500 12px ${s.mode === 'b' ? "'Public Sans'" : s.mode === 'c' ? "'DM Sans'" : "'Barlow'"}, sans-serif`;
+        ctx.fillStyle = s.mode === 'a' ? '#eff2f6' : '#14191f';
+        ctx.fillText(nodeLabel, lx + 14, ly + 4);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function tick(t) {
+        scenes.forEach(s => {
+          if (autoRotate && !s.dragging) s.yaw += 0.0042;
+          renderScene(s, t);
+        });
+        requestAnimationFrame(tick);
+      }
+
+      // Controls wiring
+      const grid = document.getElementById('directionsGrid');
+      document.querySelectorAll('[data-view-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.viewBtn;
+          grid.dataset.view = v;
+          document.querySelectorAll('[data-view-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      document.querySelectorAll('[data-veh-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeVehicle = btn.dataset.vehBtn;
+          document.querySelectorAll('[data-veh-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          document.querySelectorAll('.veh-label').forEach(el => el.textContent = VEH_LABELS[activeVehicle]);
+        });
+      });
+
+      const motionToggle = document.getElementById('motionToggle');
+      const syncMotionLabel = () => {
+        motionToggle.textContent = autoRotate ? 'Pause 3D rotation' : 'Play 3D rotation';
+      };
+      syncMotionLabel();
+      motionToggle.addEventListener('click', () => {
+        autoRotate = !autoRotate;
+        syncMotionLabel();
+      });
+
+      const xrayToggle = document.getElementById('xrayToggle');
+      xrayToggle.addEventListener('click', () => {
+        xrayOn = !xrayOn;
+        xrayToggle.setAttribute('aria-pressed', String(xrayOn));
+        xrayToggle.textContent = xrayOn ? 'Wireframe X-ray' : 'Solid chassis';
+      });
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

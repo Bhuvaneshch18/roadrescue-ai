@@ -1,0 +1,9 @@
+{
+  "name": "RoadRescue AI",
+  "short_name": "RoadRescue",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0C0E11",
+  "theme_color": "#F5A524",
+  "description": "Software-only vehicle assistance, AI symptom triage, journey intelligence, and verified emergency coordination."
+}

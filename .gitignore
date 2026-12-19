@@ -1,0 +1,15 @@
+# Logs & OS
+node_modules
+dist
+build
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Environment secrets — NEVER commit real keys
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+client/.env.local

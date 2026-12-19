@@ -1,0 +1,172 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ChevronRight, BatteryCharging, MapPin, ShieldAlert, Wrench } from 'lucide-react';
+import { Badge, Button, Card } from '../components/ui/Common';
+import { VehicleScene3D } from '../components/three/VehicleScene3D';
+import { OFFLINE_HELPLINES, useAppStore } from '../store/useAppStore';
+
+export function DashboardPage() {
+  const navigate = useNavigate();
+  const [quickSymptom, setQuickSymptom] = useState('');
+  const {
+    vehicles,
+    selectedVehicleId,
+    activeCategory,
+    setActiveCategory,
+    reminders,
+    requests,
+    diagnoses,
+  } = useAppStore();
+
+  const vehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? vehicles[0];
+  const openReminders = reminders.filter((r) => r.status !== 'completed');
+
+  const handleQuickAnalyze = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = quickSymptom.trim();
+    navigate(q ? `/app/diagnose?q=${encodeURIComponent(q)}` : '/app/diagnose');
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      {/* Hero cockpit row */}
+      <section className="grid items-center gap-7 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={vehicle?.category === 'ev' ? 'ev' : 'amber'}>
+              {vehicle ? `${vehicle.manufacturer} ${vehicle.model}` : 'No vehicle selected'}
+            </Badge>
+            <Badge tone="safe">No OBD-II sensors</Badge>
+          </div>
+
+          <h1 className="font-display m-0 text-[38px] font-medium leading-[1.08] text-[#eff2f6] sm:text-[48px]">
+            Roadside intelligence when something feels wrong
+          </h1>
+          <p className="m-0 max-w-[46ch] text-[15px] leading-[1.55] text-[#b0b8c4]">
+            Check symptoms, plan fuel or EV charging stops along your route, inspect matched providers, and track repairs transparently.
+          </p>
+
+          <form
+            onSubmit={handleQuickAnalyze}
+            className="flex min-h-[54px] items-center gap-2 rounded-[12px] border border-[rgba(239,242,246,0.14)] bg-[#13161b] p-1.5 pl-4"
+          >
+            <input
+              type="text"
+              value={quickSymptom}
+              onChange={(e) => setQuickSymptom(e.target.value)}
+              placeholder="Describe a warning light, noise, or fault"
+              aria-label="Describe a vehicle symptom"
+              className="w-full border-0 bg-transparent text-[14px] text-[#eff2f6] placeholder:text-[#7c8594] focus:outline-none"
+            />
+            <Button type="submit" variant="primary" size="md" className="shrink-0">
+              Analyze
+            </Button>
+          </form>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/app/sos" className="inline-flex min-h-[42px] items-center gap-2 rounded-[9px] bg-[#d9383e] px-4 text-[14px] font-semibold text-white no-underline hover:bg-[#eb474d]">
+              <ShieldAlert size={16} aria-hidden="true" />
+              Trigger Emergency SOS
+            </Link>
+            <Link to="/app/journey" className="inline-flex min-h-[42px] items-center gap-2 rounded-[9px] border border-[rgba(239,242,246,0.14)] bg-[#1a1e24] px-4 text-[14px] font-medium text-[#eff2f6] no-underline hover:bg-[#222730]">
+              Plan journey
+            </Link>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <VehicleScene3D
+            category={activeCategory}
+            height={420}
+            onSelectCategory={setActiveCategory}
+            onNodeClick={(sub) => navigate(`/app/diagnose?category=${sub}`)}
+          />
+        </div>
+      </section>
+
+      {/* Core status cards (honest data — zero fake live telemetry) */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="flex flex-col gap-1.5">
+          <span className="text-[12px] text-[#8c95a3]">Vehicle health log</span>
+          <strong className="text-[17px] font-semibold">
+            {openReminders.length > 0 ? `${openReminders.length} reminder open` : 'Up to date'}
+          </strong>
+          <Link to="/app/health" className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#f5a524] no-underline">
+            View maintenance log <ChevronRight size={13} aria-hidden="true" />
+          </Link>
+        </Card>
+
+        <Card className="flex flex-col gap-1.5">
+          <span className="text-[12px] text-[#8c95a3]">Journey readiness</span>
+          <strong className="text-[17px] font-semibold">Route & weather check</strong>
+          <Link to="/app/journey" className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#56a2f5] no-underline">
+            Open planner <ChevronRight size={13} aria-hidden="true" />
+          </Link>
+        </Card>
+
+        <Card className="flex flex-col gap-1.5">
+          <span className="text-[12px] text-[#8c95a3]">Nearby services</span>
+          <strong className="text-[17px] font-semibold">Verified directory</strong>
+          <Link to="/app/services" className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#24b881] no-underline">
+            Open map & match <ChevronRight size={13} aria-hidden="true" />
+          </Link>
+        </Card>
+
+        <Card className="flex flex-col gap-1.5">
+          <span className="text-[12px] text-[#8c95a3]">Official emergency lines</span>
+          <strong className="text-[17px] font-semibold tabular">
+            {OFFLINE_HELPLINES.unified} / {OFFLINE_HELPLINES.highway_helpline}
+          </strong>
+          <span className="text-[12px] text-[#8c95a3]">Separate from RoadRescue dispatch</span>
+        </Card>
+      </section>
+
+      {/* Quick domain grid */}
+      <section className="grid gap-6 lg:grid-cols-12">
+        <Card className="flex flex-col gap-4 lg:col-span-7">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="m-0 text-[16px] font-semibold">Recent assistance requests</h2>
+            <Link to="/app/requests" className="text-[13px] text-[#f5a524] no-underline">Manage all</Link>
+          </div>
+          {requests.length === 0 ? (
+            <div className="rounded-[10px] border border-[rgba(239,242,246,0.08)] bg-[#0f1216] p-5 text-[14px] text-[#b0b8c4]">
+              No active assistance requests yet. Start with symptom diagnosis or create a direct booking when needed.
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" variant="primary" onClick={() => navigate('/app/requests')}>New request</Button>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/app/parts')}>Browse spare parts</Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col divide-y divide-[rgba(239,242,246,0.07)]">
+              {requests.slice(0, 4).map((r) => (
+                <Link key={r.id} to={`/app/requests/${r.id}`} className="flex items-center justify-between gap-3 py-3 text-[#eff2f6] no-underline hover:text-[#f5a524]">
+                  <div className="flex flex-col">
+                    <span className="font-code text-[12px] text-[#f5a524]">{r.request_code}</span>
+                    <span className="text-[14px]">{r.service_category} — {r.pickup_address}</span>
+                  </div>
+                  <Badge tone={r.is_emergency ? 'sos' : 'amber'}>{r.status.replace(/_/g, ' ')}</Badge>
+                </Link>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card className="flex flex-col gap-3 lg:col-span-5">
+          <h2 className="m-0 text-[16px] font-semibold">Shortcuts</h2>
+          <Link to="/app/diagnose" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[#eff2f6] no-underline hover:bg-[#222730]">
+            <span className="inline-flex items-center gap-2.5"><Wrench size={16} className="text-[#f5a524]" /> AI Symptom Diagnosis ({diagnoses.length})</span>
+            <ChevronRight size={15} className="text-[#8c95a3]" />
+          </Link>
+          <Link to="/app/charging" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[#eff2f6] no-underline hover:bg-[#222730]">
+            <span className="inline-flex items-center gap-2.5"><BatteryCharging size={16} className="text-[#56a2f5]" /> Fuel & EV Charging Stations</span>
+            <ChevronRight size={15} className="text-[#8c95a3]" />
+          </Link>
+          <Link to="/app/services" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[#eff2f6] no-underline hover:bg-[#222730]">
+            <span className="inline-flex items-center gap-2.5"><MapPin size={16} className="text-[#24b881]" /> Nearby Map & Provider Match</span>
+            <ChevronRight size={15} className="text-[#8c95a3]" />
+          </Link>
+        </Card>
+      </section>
+    </div>
+  );
+}

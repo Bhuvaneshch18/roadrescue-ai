@@ -1,0 +1,37 @@
+{
+  "fileKey": "iojeYejk2IzNNgUv4qiODv",
+  "sessionId": "3ee77e87-e918-4bd7-8c8d-24b03e70ba6a",
+  "pages": {
+    "foundations": "0:1",
+    "driver": "5:77",
+    "portals": "5:78"
+  },
+  "collections": {
+    "primitives": "VariableCollectionId:4:4",
+    "color": "VariableCollectionId:4:5",
+    "spacing": "VariableCollectionId:4:6",
+    "radius": "VariableCollectionId:4:7"
+  },
+  "colorVars": {
+    "bg/deep": "VariableID:4:21",
+    "bg/page": "VariableID:4:22",
+    "bg/card": "VariableID:4:23",
+    "bg/raised": "VariableID:4:24",
+    "text/primary": "VariableID:4:25",
+    "text/secondary": "VariableID:4:26",
+    "text/muted": "VariableID:4:27",
+    "accent/amber": "VariableID:4:28",
+    "accent/on-amber": "VariableID:4:29",
+    "status/sos": "VariableID:4:30",
+    "status/ev": "VariableID:4:31",
+    "status/safe": "VariableID:4:32"
+  },
+  "components": {
+    "btnPrimary": "5:62",
+    "btnSecondary": "5:64",
+    "btnSOS": "5:66",
+    "bSafe": "5:68",
+    "bEV": "5:71",
+    "bCrit": "5:74"
+  }
+}
