@@ -1,23 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronRight, BatteryCharging, MapPin, SquareCheck, Wrench } from 'lucide-react';
-import { Badge, Button, Card, DialogModal } from '../components/ui/Common';
+import { ChevronRight, BatteryCharging, MapPin, Wrench } from 'lucide-react';
+import { Badge, Button, Card } from '../components/ui/Common';
 import { VehicleScene3D } from '../components/three/VehicleScene3D';
-import { VehicleModelCombobox } from '../components/vehicle/VehicleModelCombobox';
-import type { VehicleCatalogEntry } from '../data/vehicleCatalog';
 import { OFFLINE_HELPLINES, useAppStore } from '../store/useAppStore';
-import type { VehicleCategory } from '../types';
 
 export function DashboardPage() {
   const navigate = useNavigate();
   const [quickSymptom, setQuickSymptom] = useState('');
-  const [pickerOpen, setPickerOpen] = useState(false);
   const {
     vehicles,
     selectedVehicleId,
-    hasUserSelectedVehicle,
     selectVehicle,
-    addVehicle,
     activeCategory,
     setActiveCategory,
     reminders,
@@ -34,73 +28,50 @@ export function DashboardPage() {
     navigate(q ? `/app/diagnose?q=${encodeURIComponent(q)}` : '/app/diagnose');
   };
 
-  const handlePickCatalogModel = (entry: VehicleCatalogEntry) => {
-    const existing = vehicles.find(
-      (v) =>
-        v.manufacturer.toLowerCase() === entry.manufacturer.toLowerCase() &&
-        v.model.toLowerCase() === entry.model.toLowerCase(),
-    );
-    if (existing) {
-      selectVehicle(existing.id);
-    } else {
-      addVehicle({
-        category: entry.category,
-        manufacturer: entry.manufacturer,
-        model: entry.model,
-        year: new Date().getFullYear(),
-        fuel_type: entry.fuel_type,
-        transmission: entry.transmission,
-        ev_battery_kwh: entry.ev_battery_kwh ?? null,
-        ev_connector_type: entry.ev_connector_type ?? null,
-      });
-    }
-    setPickerOpen(false);
-  };
-
-  const handlePickCustomModel = (rawText: string, category: VehicleCategory) => {
-    const parts = rawText.trim().split(/\s+/);
-    const manufacturer = parts.length > 1 ? parts[0]! : 'Custom';
-    const model = parts.length > 1 ? parts.slice(1).join(' ') : rawText.trim();
-    addVehicle({
-      category,
-      manufacturer,
-      model,
-      year: new Date().getFullYear(),
-      fuel_type: category === 'ev' ? 'electric' : category === 'bus' || category === 'truck' ? 'diesel' : 'petrol',
-      transmission: category === 'ev' ? 'single_speed' : 'manual',
-    });
-    setPickerOpen(false);
-  };
-
   return (
     <div className="flex flex-col gap-10">
-      {/* Calm hero row — single prompt action, searchable vehicle selector, interactive 3D */}
+      {/* Calm hero row — single prompt action, active vehicle selector link, interactive 3D */}
       <section className="grid items-center gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-5">
-          <button
-            type="button"
-            onClick={() => setPickerOpen(true)}
-            aria-haspopup="dialog"
-            className="inline-flex min-h-[36px] w-fit items-center gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)]"
-          >
-            <span
-              className="inline-block h-2 w-2 rounded-full"
-              style={{
-                backgroundColor: hasUserSelectedVehicle
-                  ? vehicle?.category === 'ev'
-                    ? 'var(--info)'
-                    : 'var(--accent)'
-                  : 'var(--ink-muted)',
-              }}
-              aria-hidden="true"
-            />
-            <span>
-              {hasUserSelectedVehicle && vehicle
-                ? `${vehicle.manufacturer} ${vehicle.model}`
-                : 'Select your vehicle'}
-            </span>
-            <ChevronDown size={14} className="text-[var(--ink-muted)]" aria-hidden="true" />
-          </button>
+          {vehicles.length === 0 ? (
+            <Link
+              to="/app/vehicles"
+              className="inline-flex w-fit items-center gap-2 text-[13px] font-medium text-[var(--accent-ink)] no-underline transition-colors hover:underline"
+            >
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: 'var(--accent)' }}
+                aria-hidden="true"
+              />
+              <span>Select your vehicle</span>
+              <ChevronRight size={14} aria-hidden="true" />
+            </Link>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink-secondary)]">
+                <span
+                  className="inline-block h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: vehicle?.category === 'ev' ? 'var(--info)' : 'var(--accent)' }}
+                  aria-hidden="true"
+                />
+                <span className="sr-only">Active vehicle</span>
+                <select
+                  value={vehicle?.id ?? ''}
+                  onChange={(e) => selectVehicle(e.target.value)}
+                  className="min-h-[34px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-[13px] font-medium text-[var(--ink-primary)]"
+                >
+                  {vehicles.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.manufacturer} {v.model} ({v.year})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Link to="/app/vehicles" className="text-[12px] font-medium text-[var(--accent-ink)] no-underline hover:underline">
+                Change / add
+              </Link>
+            </div>
+          )}
 
           <h1 className="font-display m-0 text-[38px] font-medium leading-[1.08] text-[var(--ink-primary)] sm:text-[48px]">
             What’s happening with your vehicle?
@@ -231,61 +202,6 @@ export function DashboardPage() {
           </Link>
         </Card>
       </section>
-
-      <DialogModal open={pickerOpen} title="Select your vehicle" onClose={() => setPickerOpen(false)}>
-        <div className="flex flex-col gap-5">
-          <VehicleModelCombobox
-            autoFocus
-            inlineList
-            label="Search any company or model"
-            onSelect={handlePickCatalogModel}
-            onCustomSelect={handlePickCustomModel}
-          />
-
-          {vehicles.length > 0 && (
-            <div className="flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-medium text-[var(--ink-muted)]">Saved profiles</span>
-                <Link
-                  to="/app/vehicles"
-                  onClick={() => setPickerOpen(false)}
-                  className="text-[12px] font-medium text-[var(--accent-ink)] no-underline hover:underline"
-                >
-                  Manage garage
-                </Link>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                {vehicles.map((v) => {
-                  const isActive = hasUserSelectedVehicle && v.id === selectedVehicleId;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        selectVehicle(v.id);
-                        setPickerOpen(false);
-                      }}
-                      className={`flex min-h-[42px] items-center justify-between gap-2 rounded-[9px] border px-3 py-2 text-left text-[13px] transition-colors ${
-                        isActive
-                          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-raised)] text-[var(--ink-primary)] hover:border-[var(--accent)]'
-                      }`}
-                    >
-                      <span className="font-medium">
-                        {v.manufacturer} {v.model}
-                        {v.id.startsWith('veh_demo_') && (
-                          <span className="ml-1.5 text-[11px] font-normal text-[var(--ink-muted)]">(sample)</span>
-                        )}
-                      </span>
-                      {isActive && <SquareCheck size={15} className="text-[var(--success-ink)]" aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-      </DialogModal>
     </div>
   );
 }

@@ -48,11 +48,11 @@ interface AppState {
   // Driver vehicles & active 3D showcase selection
   vehicles: Vehicle[];
   selectedVehicleId: string;
-  hasUserSelectedVehicle: boolean;
   addVehicle: (v: Omit<Vehicle, 'id'>) => Vehicle;
   updateVehicle: (id: string, patch: Partial<Vehicle>) => void;
   deleteVehicle: (id: string) => void;
   selectVehicle: (id: string) => void;
+  loadSampleVehicles: () => void;
   activeCategory: VehicleCategory;
   setActiveCategory: (cat: VehicleCategory) => void;
 
@@ -157,13 +157,12 @@ export const useAppStore = create<AppState>()(
       setMotionPaused: (motionPaused) => set({ motionPaused }),
       setOnboardingComplete: (onboardingComplete) => set({ onboardingComplete }),
 
-      vehicles: INITIAL_VEHICLES,
-      selectedVehicleId: INITIAL_VEHICLES[0]!.id,
-      hasUserSelectedVehicle: false,
-      activeCategory: 'ev',
+      vehicles: [],
+      selectedVehicleId: '',
+      activeCategory: 'car',
       addVehicle: (v) => {
         const created: Vehicle = { ...v, id: uid('veh') };
-        set((s) => ({ vehicles: [created, ...s.vehicles], selectedVehicleId: created.id, hasUserSelectedVehicle: true, activeCategory: created.category }));
+        set((s) => ({ vehicles: [created, ...s.vehicles], selectedVehicleId: created.id, activeCategory: created.category }));
         return created;
       },
       updateVehicle: (id, patch) => set((s) => ({ vehicles: s.vehicles.map((v) => (v.id === id ? { ...v, ...patch } : v)) })),
@@ -172,58 +171,32 @@ export const useAppStore = create<AppState>()(
         return {
           vehicles: next,
           selectedVehicleId: next[0]?.id ?? '',
-          activeCategory: next[0]?.category ?? 'ev',
+          activeCategory: next[0]?.category ?? 'car',
         };
       }),
       selectVehicle: (id) => {
         const v = get().vehicles.find((x) => x.id === id);
-        set({ selectedVehicleId: id, hasUserSelectedVehicle: true, activeCategory: v?.category ?? get().activeCategory });
+        set({ selectedVehicleId: id, activeCategory: v?.category ?? get().activeCategory });
       },
+      loadSampleVehicles: () => set((s) => {
+        if (s.vehicles.length > 0) return s;
+        return {
+          vehicles: INITIAL_VEHICLES,
+          selectedVehicleId: INITIAL_VEHICLES[0]!.id,
+          activeCategory: INITIAL_VEHICLES[0]!.category,
+        };
+      }),
       setActiveCategory: (activeCategory) => set({ activeCategory }),
 
-      healthRecords: [
-        {
-          id: 'hlth_1',
-          vehicle_id: 'veh_demo_ev',
-          record_type: 'maintenance',
-          title: '10,000 km scheduled inspection (sample log)',
-          notes: 'User-entered record: tyre rotation, brake pad visual check, washer fluid refill.',
-          odometer_km: 10200,
-          recorded_at: '2026-08-14',
-          next_due_date: '2027-02-14',
-          cost_amount: 1850,
-          provider_name: 'Demo VoltCare EV Workshop',
-          warranty_until: '2027-02-14',
-        },
-      ],
-      reminders: [
-        {
-          id: 'rem_1',
-          vehicle_id: 'veh_demo_ev',
-          title: 'Tyre tread & alignment check',
-          due_date: '2027-01-15',
-          due_km: 18000,
-          status: 'upcoming',
-        },
-      ],
+      healthRecords: [],
+      reminders: [],
       addHealthRecord: (r) => set((s) => ({ healthRecords: [{ ...r, id: uid('hlth') }, ...s.healthRecords] })),
       addReminder: (r) => set((s) => ({ reminders: [{ ...r, id: uid('rem') }, ...s.reminders] })),
       toggleReminderStatus: (id) => set((s) => ({
         reminders: s.reminders.map((r) => (r.id === id ? { ...r, status: r.status === 'completed' ? 'upcoming' : 'completed' } : r)),
       })),
 
-      insurancePolicies: [
-        {
-          id: 'ins_1',
-          vehicle_id: 'veh_demo_ev',
-          insurer_name: 'Sample General Insurance',
-          policy_number: 'POL-SAMPLE-2026-8841',
-          coverage_type: 'Zero-dep EV Comprehensive',
-          valid_from: '2026-02-10',
-          valid_until: '2027-02-09',
-          helpline_phone: '1800-000-0100',
-        },
-      ],
+      insurancePolicies: [],
       emergencyContacts: [
         { id: 'ec_1', name: 'Priya Sharma (sample)', phone: '+91-98000-00001', relationship: 'Family' },
       ],
@@ -349,6 +322,26 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'roadrescue-ai-state-v1',
+      version: 2,
+      // Clear auto-seeded demo vehicles from v1 so users choose their own vehicle; preserve theme & real data
+      migrate: (persisted: unknown, version: number) => {
+        const state = (persisted ?? {}) as Partial<AppState>;
+        if (version < 2) {
+          const keptVehicles = (state.vehicles ?? []).filter((v) => !v.id.startsWith('veh_demo_'));
+          const keptSelected = keptVehicles.some((v) => v.id === state.selectedVehicleId)
+            ? state.selectedVehicleId ?? ''
+            : keptVehicles[0]?.id ?? '';
+          return {
+            ...state,
+            vehicles: keptVehicles,
+            selectedVehicleId: keptSelected,
+            healthRecords: (state.healthRecords ?? []).filter((r) => !r.vehicle_id.startsWith('veh_demo_')),
+            reminders: (state.reminders ?? []).filter((r) => !r.vehicle_id.startsWith('veh_demo_')),
+            insurancePolicies: (state.insurancePolicies ?? []).filter((p) => !p.vehicle_id.startsWith('veh_demo_')),
+          };
+        }
+        return state;
+      },
       // Never persist sessionUser / role in localStorage to prevent DevTools role spoofing
       partialize: (state) => ({
         onboardingComplete: state.onboardingComplete,
@@ -357,7 +350,6 @@ export const useAppStore = create<AppState>()(
         motionPaused: state.motionPaused,
         vehicles: state.vehicles,
         selectedVehicleId: state.selectedVehicleId,
-        hasUserSelectedVehicle: state.hasUserSelectedVehicle,
         activeCategory: state.activeCategory,
         healthRecords: state.healthRecords,
         reminders: state.reminders,
