@@ -48,6 +48,7 @@ interface AppState {
   // Driver vehicles & active 3D showcase selection
   vehicles: Vehicle[];
   selectedVehicleId: string;
+  hasUserSelectedVehicle: boolean;
   addVehicle: (v: Omit<Vehicle, 'id'>) => Vehicle;
   updateVehicle: (id: string, patch: Partial<Vehicle>) => void;
   deleteVehicle: (id: string) => void;
@@ -158,10 +159,11 @@ export const useAppStore = create<AppState>()(
 
       vehicles: INITIAL_VEHICLES,
       selectedVehicleId: INITIAL_VEHICLES[0]!.id,
+      hasUserSelectedVehicle: false,
       activeCategory: 'ev',
       addVehicle: (v) => {
         const created: Vehicle = { ...v, id: uid('veh') };
-        set((s) => ({ vehicles: [created, ...s.vehicles], selectedVehicleId: created.id, activeCategory: created.category }));
+        set((s) => ({ vehicles: [created, ...s.vehicles], selectedVehicleId: created.id, hasUserSelectedVehicle: true, activeCategory: created.category }));
         return created;
       },
       updateVehicle: (id, patch) => set((s) => ({ vehicles: s.vehicles.map((v) => (v.id === id ? { ...v, ...patch } : v)) })),
@@ -175,7 +177,7 @@ export const useAppStore = create<AppState>()(
       }),
       selectVehicle: (id) => {
         const v = get().vehicles.find((x) => x.id === id);
-        set({ selectedVehicleId: id, activeCategory: v?.category ?? get().activeCategory });
+        set({ selectedVehicleId: id, hasUserSelectedVehicle: true, activeCategory: v?.category ?? get().activeCategory });
       },
       setActiveCategory: (activeCategory) => set({ activeCategory }),
 
@@ -355,6 +357,7 @@ export const useAppStore = create<AppState>()(
         motionPaused: state.motionPaused,
         vehicles: state.vehicles,
         selectedVehicleId: state.selectedVehicleId,
+        hasUserSelectedVehicle: state.hasUserSelectedVehicle,
         activeCategory: state.activeCategory,
         healthRecords: state.healthRecords,
         reminders: state.reminders,

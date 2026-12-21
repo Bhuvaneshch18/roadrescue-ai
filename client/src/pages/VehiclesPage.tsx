@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Trash2, SquareCheck } from 'lucide-react';
 import { Badge, Button, Card, Field, inputCls } from '../components/ui/Common';
 import { VehicleScene3D } from '../components/three/VehicleScene3D';
+import { VehicleModelCombobox } from '../components/vehicle/VehicleModelCombobox';
+import type { VehicleCatalogEntry } from '../data/vehicleCatalog';
 import { useAppStore } from '../store/useAppStore';
 import type { VehicleCategory } from '../types';
 
@@ -18,6 +20,27 @@ export function VehiclesPage() {
   const [batteryKwh, setBatteryKwh] = useState('45');
   const [connector, setConnector] = useState('CCS2');
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const applyCatalogSelection = (entry: VehicleCatalogEntry) => {
+    setCategory(entry.category);
+    setManufacturer(entry.manufacturer);
+    setModel(entry.model);
+    setFuel(entry.fuel_type);
+    setTrans(entry.transmission);
+    if (entry.ev_battery_kwh) setBatteryKwh(String(entry.ev_battery_kwh));
+    if (entry.ev_connector_type) setConnector(entry.ev_connector_type);
+  };
+
+  const applyCustomSelection = (rawText: string, cat: VehicleCategory) => {
+    const parts = rawText.trim().split(/\s+/);
+    setCategory(cat);
+    setManufacturer(parts.length > 1 ? parts[0]! : '');
+    setModel(parts.length > 1 ? parts.slice(1).join(' ') : rawText.trim());
+    if (cat === 'ev') {
+      setFuel('electric');
+      setTrans('single_speed');
+    }
+  };
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,6 +79,14 @@ export function VehiclesPage() {
           <Card>
             <h2 className="m-0 mb-4 text-[16px] font-semibold">Register a vehicle</h2>
             <form onSubmit={handleAdd} className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <VehicleModelCombobox
+                  label="Select make & model (type to filter all brands)"
+                  valueLabel={manufacturer && model ? `${manufacturer} ${model}` : ''}
+                  onSelect={applyCatalogSelection}
+                  onCustomSelect={applyCustomSelection}
+                />
+              </div>
               <Field label="Category">
                 <select
                   className={inputCls}
