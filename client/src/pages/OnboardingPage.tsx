@@ -54,13 +54,13 @@ export function OnboardingPage() {
                 transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
                 className="flex flex-col gap-4"
               >
-                <span className="font-code text-[12px] text-[#f5a524]">
+                <span className="font-code text-[12px] text-[var(--accent-ink)]">
                   Step {step + 1} of {STEPS.length}
                 </span>
-                <h1 className="font-display m-0 text-[38px] font-medium leading-[1.1] text-[#eff2f6]">
+                <h1 className="font-display m-0 text-[38px] font-medium leading-[1.1] text-[var(--ink-primary)]">
                   {current.title}
                 </h1>
-                <p className="m-0 text-[15px] leading-[1.6] text-[#b0b8c4]">{current.body}</p>
+                <p className="m-0 text-[15px] leading-[1.6] text-[var(--ink-secondary)]">{current.body}</p>
               </motion.div>
             </AnimatePresence>
 
@@ -71,7 +71,7 @@ export function OnboardingPage() {
                   type="button"
                   aria-label={`Go to step ${idx + 1}`}
                   onClick={() => setStep(idx)}
-                  className={`h-1.5 rounded-full transition-all ${idx === step ? 'w-10 bg-[#f5a524]' : 'w-4 bg-[#2c333f]'}`}
+                  className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${idx === step ? 'w-10 bg-[var(--accent)]' : 'w-4 bg-[var(--border-strong)]'}`}
                 />
               ))}
             </div>

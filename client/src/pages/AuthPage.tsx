@@ -297,18 +297,18 @@ export function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-4 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-4 py-12 text-[var(--ink-primary)]">
       <div className="w-full max-w-[460px]">
         <div className="mb-5">
-          <Link to="/" className="inline-flex min-h-[36px] items-center gap-1 text-[13px] font-medium text-[#b0b8c4] no-underline hover:text-[#eff2f6]">
+          <Link to="/" className="inline-flex min-h-[36px] items-center gap-1 text-[13px] font-medium text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]">
             <ChevronLeft size={15} aria-hidden="true" />
             Back to home
           </Link>
         </div>
 
         <div className="mb-6 flex flex-col gap-2">
-          <span className="text-[14px] font-semibold text-[#f5a524]">RoadRescue AI</span>
-          <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12] text-[#eff2f6]">
+          <span className="text-[14px] font-semibold text-[var(--accent-ink)]">RoadRescue AI</span>
+          <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12] text-[var(--ink-primary)]">
             {mode === 'login'
               ? 'Sign in to your account'
               : mode === 'register'
@@ -317,14 +317,14 @@ export function AuthPage() {
                   ? 'Set a new password'
                   : 'Reset your password'}
           </h1>
-          <p className="m-0 text-[14px] text-[#b0b8c4]">
+          <p className="m-0 text-[14px] text-[var(--ink-secondary)]">
             Authenticated with Supabase Auth and PostgreSQL Row-Level Security.
           </p>
         </div>
 
         <Card>
           {mode !== 'update_password' && (
-            <div className="mb-5 flex gap-1 rounded-[9px] bg-[#0f1216] p-1">
+            <div className="mb-5 flex gap-1 rounded-[9px] bg-[var(--bg-sunken)] p-1">
               {(['login', 'register', 'reset'] as const).map((m) => (
                 <button
                   key={m}
@@ -335,7 +335,7 @@ export function AuthPage() {
                     setMessage(null);
                   }}
                   className={`min-h-[36px] flex-1 rounded-[7px] text-[13px] font-medium transition-colors ${
-                    mode === m ? 'bg-[#1a1e24] text-[#eff2f6]' : 'text-[#8c95a3] hover:text-[#eff2f6]'
+                    mode === m ? 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--ink-primary)]' : 'border border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {m === 'login' ? 'Login' : m === 'register' ? 'Register' : 'Forgot'}
@@ -382,7 +382,7 @@ export function AuthPage() {
                     type="button"
                     onClick={() => setShowPass(!showPass)}
                     aria-label={showPass ? 'Hide password' : 'Show password'}
-                    className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#8c95a3] hover:text-[#eff2f6]"
+                    className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                   >
                     {showPass ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                   </button>
@@ -392,7 +392,7 @@ export function AuthPage() {
 
             {error && <ErrorBanner title="Authentication error" message={error} />}
             {message && (
-              <div className="rounded-[9px] border border-[#24b881]/40 bg-[#24b881]/12 p-3 text-[13px] text-[#d5f5e8]" role="status">
+              <div className="rounded-[9px] border border-[var(--success-border)] bg-[var(--success-soft)] p-3 text-[13px] text-[var(--success-ink)]" role="status">
                 {message}
               </div>
             )}
@@ -416,7 +416,7 @@ export function AuthPage() {
             )}
           </form>
 
-          <div className="mt-5 border-t border-[rgba(239,242,246,0.08)] pt-4">
+          <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
             <Button
               variant="secondary"
               size="md"

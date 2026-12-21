@@ -33,12 +33,15 @@ interface AppState {
   demoMode: boolean;
   activePortal: UserRole;
   preferredLanguage: string;
+  theme: 'light' | 'dark';
   motionPaused: boolean;
   onboardingComplete: boolean;
   setSessionUser: (user: AppState['sessionUser']) => void;
   setDemoMode: (val: boolean) => void;
   setActivePortal: (role: UserRole) => void;
   setPreferredLanguage: (lang: string) => void;
+  setTheme: (theme: 'light' | 'dark') => void;
+  toggleTheme: () => void;
   setMotionPaused: (val: boolean) => void;
   setOnboardingComplete: (val: boolean) => void;
 
@@ -140,6 +143,7 @@ export const useAppStore = create<AppState>()(
       demoMode: true,
       activePortal: 'driver',
       preferredLanguage: 'en',
+      theme: 'light',
       motionPaused: false,
       onboardingComplete: false,
 
@@ -147,6 +151,8 @@ export const useAppStore = create<AppState>()(
       setDemoMode: (demoMode) => set({ demoMode }),
       setActivePortal: (activePortal) => set({ activePortal }),
       setPreferredLanguage: (preferredLanguage) => set({ preferredLanguage }),
+      setTheme: (theme) => set({ theme }),
+      toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),
       setMotionPaused: (motionPaused) => set({ motionPaused }),
       setOnboardingComplete: (onboardingComplete) => set({ onboardingComplete }),
 
@@ -345,6 +351,7 @@ export const useAppStore = create<AppState>()(
       partialize: (state) => ({
         onboardingComplete: state.onboardingComplete,
         preferredLanguage: state.preferredLanguage,
+        theme: state.theme,
         motionPaused: state.motionPaused,
         vehicles: state.vehicles,
         selectedVehicleId: state.selectedVehicleId,

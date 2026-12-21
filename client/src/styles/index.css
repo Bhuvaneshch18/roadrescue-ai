@@ -1,30 +1,69 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-:root {
-  --bg-deep: #080a0d;
-  --bg-page: #0c0e11;
-  --bg-card: #13161b;
-  --bg-raised: #1a1e24;
-  --bg-hover: #222730;
-  --border-subtle: rgba(239, 242, 246, 0.08);
-  --border-strong: rgba(239, 242, 246, 0.15);
+/* Direction B — Daylight Highway Atlas (Default Light Mode) */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
 
-  --ink-primary: #eff2f6;
-  --ink-secondary: #b0b8c4;
-  --ink-muted: #8c95a3;
-  --ink-on-amber: #111316;
+  --bg-deep: #E9EDF2;
+  --bg-page: #F2F4F7;
+  --bg-card: #FBFCFE;
+  --bg-raised: #E5E9EF;
+  --bg-sunken: #EDF0F5;
+  --bg-hover: #DCE2EA;
 
-  --accent-amber: #f5a524;
-  --accent-amber-hover: #ffb63e;
-  --accent-amber-soft: rgba(245, 165, 36, 0.12);
-  --sos-red: #d9383e;
-  --sos-red-hover: #eb474d;
-  --sos-red-soft: rgba(217, 56, 62, 0.14);
-  --ev-blue: #56a2f5;
-  --ev-blue-soft: rgba(86, 162, 245, 0.14);
-  --safe-green: #24b881;
-  --safe-green-soft: rgba(36, 184, 129, 0.14);
+  --border-subtle: rgba(24, 33, 44, 0.10);
+  --border-strong: rgba(24, 33, 44, 0.20);
+
+  --ink-primary: #18212C;
+  --ink-secondary: #414D5C;
+  --ink-muted: #4F5B69;
+
+  --accent: #0F5570;
+  --accent-hover: #0B4359;
+  --accent-ink: #0F5570;
+  --accent-soft: rgba(15, 85, 112, 0.10);
+  --accent-border: rgba(15, 85, 112, 0.30);
+  --ink-on-accent: #FFFFFF;
+
+  --danger: #A8242C;
+  --danger-hover: #8F1D24;
+  --danger-ink: #991F27;
+  --danger-soft: rgba(168, 36, 44, 0.09);
+  --danger-border: rgba(168, 36, 44, 0.34);
+  --ink-on-danger: #FFFFFF;
+
+  --info: #1F5B99;
+  --info-ink: #1B4F85;
+  --info-soft: rgba(31, 91, 153, 0.10);
+  --info-border: rgba(31, 91, 153, 0.30);
+
+  --success: #268C64;
+  --success-ink: #1B6B4B;
+  --success-soft: rgba(38, 140, 100, 0.10);
+  --success-border: rgba(38, 140, 100, 0.30);
+
+  --warning-ink: #8A5600;
+  --warning-soft: rgba(194, 122, 16, 0.11);
+  --warning-border: rgba(194, 122, 16, 0.34);
+
+  --glass-bg: rgba(251, 252, 254, 0.84);
+  --glass-border: rgba(24, 33, 44, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.65);
+
+  --shadow-card: 0 1px 1px rgba(24, 33, 44, 0.03), 0 2px 6px rgba(24, 33, 44, 0.04);
+  --shadow-floating:
+    0 2px 2px rgba(24, 33, 44, 0.05),
+    0 4px 4px rgba(24, 33, 44, 0.05),
+    0 8px 8px rgba(24, 33, 44, 0.05),
+    0 16px 16px rgba(24, 33, 44, 0.05);
+  --dialog-backdrop: rgba(24, 33, 44, 0.42);
+
+  --scene-bg: #E6EBF1;
+  --scene-glow-accent: rgba(15, 85, 112, 0.09);
+  --scene-glow-info: rgba(31, 91, 153, 0.09);
+  --scene-glow-danger: rgba(168, 36, 44, 0.11);
 
   --font-display: 'Newsreader', Georgia, serif;
   --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -37,6 +76,66 @@
 
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Direction A — Warm Asphalt & Sodium Amber (Optional Night Mode) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-deep: #0F0E0C;
+  --bg-page: #151412;
+  --bg-card: #1E1C18;
+  --bg-raised: #272420;
+  --bg-sunken: #12110F;
+  --bg-hover: #312D28;
+
+  --border-subtle: rgba(241, 237, 230, 0.09);
+  --border-strong: rgba(241, 237, 230, 0.18);
+
+  --ink-primary: #F1EDE6;
+  --ink-secondary: #C2BBB0;
+  --ink-muted: #BDB6A9;
+
+  --accent: #EBB24F;
+  --accent-hover: #F2C066;
+  --accent-ink: #EBB24F;
+  --accent-soft: rgba(235, 178, 79, 0.13);
+  --accent-border: rgba(235, 178, 79, 0.34);
+  --ink-on-accent: #151412;
+
+  --danger: #B32E2D;
+  --danger-hover: #9E2525;
+  --danger-ink: #F5A09B;
+  --danger-soft: rgba(196, 63, 59, 0.16);
+  --danger-border: rgba(245, 160, 155, 0.36);
+  --ink-on-danger: #F4EFE6;
+
+  --info: #68A4DF;
+  --info-ink: #8FC1F0;
+  --info-soft: rgba(104, 164, 223, 0.14);
+  --info-border: rgba(143, 193, 240, 0.32);
+
+  --success: #4AA87C;
+  --success-ink: #7AD1A6;
+  --success-soft: rgba(74, 168, 124, 0.14);
+  --success-border: rgba(122, 209, 166, 0.34);
+
+  --warning-ink: #EBB24F;
+  --warning-soft: rgba(235, 178, 79, 0.13);
+  --warning-border: rgba(235, 178, 79, 0.34);
+
+  --glass-bg: rgba(30, 28, 24, 0.80);
+  --glass-border: rgba(241, 237, 230, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+
+  --shadow-card: none;
+  --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --dialog-backdrop: rgba(15, 14, 12, 0.74);
+
+  --scene-bg: #11100E;
+  --scene-glow-accent: rgba(235, 178, 79, 0.11);
+  --scene-glow-info: rgba(104, 164, 223, 0.12);
+  --scene-glow-danger: rgba(196, 63, 59, 0.16);
 }
 
 *, *::before, *::after {
@@ -52,6 +151,7 @@ html, body, #root {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .font-display {
@@ -71,17 +171,18 @@ html, body, #root {
 
 /* Selective glass ONLY over real visual depth (3D scene, map overlay, sticky header) */
 .glass-depth {
-  background: rgba(19, 22, 27, 0.76); /* avoid-ai-design-ignore: K3 glass strictly over 3D/map layers per brief */
-  backdrop-filter: blur(16px) saturate(140%); /* avoid-ai-design-ignore: K3 glass strictly over 3D/map layers */
-  -webkit-backdrop-filter: blur(16px) saturate(140%); /* avoid-ai-design-ignore: K3 glass strictly over 3D/map layers */
-  border: 1px solid rgba(239, 242, 246, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(140%); /* avoid-ai-design-ignore: K3 glass strictly over 3D/map/sticky header */
+  -webkit-backdrop-filter: blur(16px) saturate(140%); /* avoid-ai-design-ignore: K3 glass strictly over 3D/map/sticky header */
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
 .surface-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
 .surface-raised {
@@ -100,13 +201,11 @@ dialog.rr-dialog {
   max-width: min(560px, calc(100vw - 32px));
   width: 100%;
   margin: auto;
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.45),
-    0 24px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-floating);
 }
 
 dialog.rr-dialog::backdrop {
-  background: rgba(8, 10, 13, 0.72);
+  background: var(--dialog-backdrop);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -117,7 +216,7 @@ dialog.rr-dialog:modal {
 
 /* Focus rings — WCAG 2.4.13 */
 :is(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
-  outline: 2px solid var(--accent-amber);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -128,25 +227,28 @@ dialog.rr-dialog:modal {
   }
 }
 
-/* Subtle dark map tile adaptation for Leaflet */
+/* Leaflet map adapts natively to Daylight Atlas (light) & Warm Asphalt (dark) */
 .leaflet-container {
-  background: #0d1015 !important;
+  background: var(--bg-raised) !important;
   font-family: var(--font-sans) !important;
 }
 
-.rr-dark-tiles .leaflet-tile-pane {
-  filter: brightness(0.76) contrast(1.06) saturate(0.72);
+:root[data-theme="dark"] .rr-map-tiles .leaflet-tile-pane {
+  filter: brightness(0.76) contrast(1.06) sepia(0.08) saturate(0.72);
 }
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #1a1e24 !important;
-  color: #eff2f6 !important;
-  border: 1px solid rgba(239, 242, 246, 0.14);
+  background: var(--bg-card) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--border-strong);
 }
 
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  html, body, #root {
+    transition-duration: 0.01ms !important;
+  }
   .rr-motion-only {
     animation: none !important;
     transition-duration: 0.01ms !important;

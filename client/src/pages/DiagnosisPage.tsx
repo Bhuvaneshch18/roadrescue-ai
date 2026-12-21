@@ -132,7 +132,7 @@ export function DiagnosisPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">AI Vehicle Diagnosis</h1>
-        <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+        <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
           Submit text, voice transcription, or warning-light photos for structured triage. Powered by Gemini on the backend when configured (falls back transparently to rule-based safety triage).
         </p>
       </div>
@@ -158,15 +158,15 @@ export function DiagnosisPage() {
 
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="secondary" size="sm" onClick={toggleVoice}>
-                {listening ? <MicOff size={15} className="text-[#d9383e]" /> : <Mic size={15} />}
+                {listening ? <MicOff size={15} className="text-[var(--danger-ink)]" /> : <Mic size={15} />}
                 {listening ? 'Stop voice' : 'Voice input'}
               </Button>
-              <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-[9px] border border-[rgba(239,242,246,0.12)] bg-[#1a1e24] px-3 text-[13px] font-medium text-[#eff2f6] hover:bg-[#222730]">
+              <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-[9px] border border-[var(--border-strong)] bg-[var(--bg-raised)] px-3 text-[13px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-hover)]">
                 <Upload size={15} aria-hidden="true" />
                 Warning light photo
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => handleFile(e, 'warning_light_image')} />
               </label>
-              <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-[9px] border border-[rgba(239,242,246,0.12)] bg-[#1a1e24] px-3 text-[13px] font-medium text-[#eff2f6] hover:bg-[#222730]">
+              <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-[9px] border border-[var(--border-strong)] bg-[var(--bg-raised)] px-3 text-[13px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-hover)]">
                 <Upload size={15} aria-hidden="true" />
                 Problem photo
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => handleFile(e, 'problem_photo')} />
@@ -174,9 +174,9 @@ export function DiagnosisPage() {
             </div>
 
             {imagePreview && (
-              <div className="surface-raised flex items-center justify-between gap-2 px-3 py-2 text-[12px] text-[#b0b8c4]">
+              <div className="surface-raised flex items-center justify-between gap-2 px-3 py-2 text-[12px] text-[var(--ink-secondary)]">
                 <span>Attached: {imagePreview.name}</span>
-                <button type="button" className="text-[#f5a524]" onClick={() => setImagePreview(null)}>Remove</button>
+                <button type="button" className="text-[var(--accent-ink)]" onClick={() => setImagePreview(null)}>Remove</button>
               </div>
             )}
 
@@ -186,7 +186,7 @@ export function DiagnosisPage() {
                   key={sample}
                   type="button"
                   onClick={() => setSymptomText(sample)}
-                  className="rounded-md border border-[rgba(239,242,246,0.1)] bg-[#0f1216] px-2.5 py-1 text-[#b0b8c4] hover:border-[#f5a524] hover:text-[#eff2f6]"
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-sunken)] px-2.5 py-1 text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
                 >
                   {sample}
                 </button>
@@ -205,18 +205,18 @@ export function DiagnosisPage() {
           {!activeReport ? (
             <Card className="flex flex-col gap-2">
               <h2 className="font-display m-0 text-[24px] font-medium">Diagnosis report appears here</h2>
-              <p className="m-0 text-[14px] text-[#b0b8c4]">
+              <p className="m-0 text-[14px] text-[var(--ink-secondary)]">
                 Each report returns possible causes, severity rating, safety precautions, recommended service category, potential spare parts, and a strict non-diagnosis disclaimer.
               </p>
             </Card>
           ) : (
             <Card className="flex flex-col gap-5">
               {activeReport.do_not_drive && (
-                <div role="alert" className="flex items-start gap-3 rounded-[10px] border border-[#d9383e]/50 bg-[#d9383e]/16 p-4">
-                  <AlertOctagon size={20} className="mt-0.5 shrink-0 text-[#ff7b7f]" aria-hidden="true" />
+                <div role="alert" className="flex items-start gap-3 rounded-[10px] border border-[var(--danger-border)] bg-[var(--danger-soft)] p-4">
+                  <AlertOctagon size={20} className="mt-0.5 shrink-0 text-[var(--danger-ink)]" aria-hidden="true" />
                   <div>
-                    <strong className="block text-[15px] text-white">Safety warning: do not continue driving</strong>
-                    <span className="text-[13px] text-[#ffd4d6]">
+                    <strong className="block text-[15px] text-[var(--ink-primary)]">Safety warning: do not continue driving</strong>
+                    <span className="text-[13px] text-[var(--ink-secondary)]">
                       Stop safely out of traffic, turn on hazard lights, and request flatbed towing or call 112 if immediate danger exists.
                     </span>
                   </div>
@@ -235,8 +235,8 @@ export function DiagnosisPage() {
 
               <div>
                 <h2 className="font-display m-0 text-[26px] font-medium">Diagnosis Report</h2>
-                <p className="m-0 mt-1 text-[13px] text-[#8c95a3]">Reported: “{activeReport.symptom_text}”</p>
-                <p className="m-0 mt-3 text-[14px] leading-[1.6] text-[#d2d8e0]">{activeReport.explanation}</p>
+                <p className="m-0 mt-1 text-[13px] text-[var(--ink-muted)]">Reported: “{activeReport.symptom_text}”</p>
+                <p className="m-0 mt-3 text-[14px] leading-[1.6] text-[var(--ink-secondary)]">{activeReport.explanation}</p>
               </div>
 
               <div>
@@ -246,9 +246,9 @@ export function DiagnosisPage() {
                     <div key={c.title} className="surface-raised flex flex-col gap-0.5 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <strong className="text-[14px]">{c.title}</strong>
-                        <span className="text-[12px] text-[#f5a524]">{c.likelihood_band.replace('_', ' ')}</span>
+                        <span className="text-[12px] text-[var(--accent-ink)]">{c.likelihood_band.replace('_', ' ')}</span>
                       </div>
-                      <span className="text-[13px] text-[#b0b8c4]">{c.notes}</span>
+                      <span className="text-[13px] text-[var(--ink-secondary)]">{c.notes}</span>
                     </div>
                   ))}
                 </div>
@@ -257,22 +257,22 @@ export function DiagnosisPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <h3 className="m-0 mb-2 text-[14px] font-semibold">Safety precautions</h3>
-                  <ul className="m-0 flex flex-col gap-1.5 pl-4 text-[13px] text-[#d2d8e0]">
+                  <ul className="m-0 flex flex-col gap-1.5 pl-4 text-[13px] text-[var(--ink-secondary)]">
                     {activeReport.safety_precautions.map((s) => <li key={s}>{s}</li>)}
                   </ul>
                 </div>
                 <div>
                   <h3 className="m-0 mb-2 text-[14px] font-semibold">Potential spare parts</h3>
-                  <ul className="m-0 flex flex-col gap-1.5 pl-4 text-[13px] text-[#d2d8e0]">
+                  <ul className="m-0 flex flex-col gap-1.5 pl-4 text-[13px] text-[var(--ink-secondary)]">
                     {activeReport.potential_spare_parts.map((p) => <li key={p}>{p}</li>)}
                   </ul>
-                  <p className="m-0 mt-3 text-[13px] text-[#f5a524]">
+                  <p className="m-0 mt-3 text-[13px] text-[var(--accent-ink)]">
                     Recommended category: <strong>{activeReport.recommended_service_category}</strong>
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-[9px] border border-[rgba(239,242,246,0.08)] bg-[#0f1216] p-3 text-[12px] text-[#9aa4b2]">
+              <div className="rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-sunken)] p-3 text-[12px] text-[var(--ink-muted)]">
                 {activeReport.disclaimer}
               </div>
 
@@ -291,13 +291,13 @@ export function DiagnosisPage() {
           {diagnoses.length > 1 && (
             <Card>
               <h3 className="m-0 mb-3 text-[14px] font-semibold">Previous reports</h3>
-              <div className="flex flex-col divide-y divide-[rgba(239,242,246,0.07)]">
+              <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
                 {diagnoses.slice(0, 5).map((d) => (
                   <button
                     key={d.id}
                     type="button"
                     onClick={() => setActiveReport(d)}
-                    className="flex items-center justify-between gap-2 py-2.5 text-left text-[13px] text-[#d2d8e0] hover:text-[#f5a524]"
+                    className="flex items-center justify-between gap-2 py-2.5 text-left text-[13px] text-[var(--ink-secondary)] hover:text-[var(--accent-ink)]"
                   >
                     <span className="truncate">{d.symptom_text}</span>
                     <Badge tone={d.severity === 'critical' ? 'sos' : 'amber'}>{d.severity}</Badge>

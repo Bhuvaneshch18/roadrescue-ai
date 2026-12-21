@@ -85,8 +85,8 @@ export function ServicesMapPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Nearby Services & Provider Matching</h1>
-          <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
-            Hard eligibility gates run first (verified, category, EV HV cert, radius), then score formula <span className="font-code text-[#f5a524]">S = 0.30E + 0.20D + 0.20A + 0.15T + 0.15R</span>.
+          <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
+            Hard eligibility gates run first (verified, category, EV HV cert, radius), then score formula <span className="font-code text-[var(--accent-ink)]">S = 0.30E + 0.20D + 0.20A + 0.15T + 0.15R</span>.
           </p>
         </div>
         {dataSource === 'demo_seed' && <Badge tone="amber">Demo directory seed</Badge>}
@@ -136,7 +136,7 @@ export function ServicesMapPage() {
           {!loading && matches.length === 0 ? (
             <Card>
               <strong className="block text-[15px]">No eligible provider passed hard gates</strong>
-              <p className="m-0 mt-1 text-[13px] text-[#b0b8c4]">
+              <p className="m-0 mt-1 text-[13px] text-[var(--ink-secondary)]">
                 Try switching service category to Towing or widening compatibility. EV high-voltage faults require HV-certified shops.
               </p>
             </Card>
@@ -153,24 +153,24 @@ export function ServicesMapPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="font-code text-[24px] font-medium leading-none text-[#f5a524]">{m.score}</span>
-                    <span className="block text-[11px] text-[#8c95a3]">/ 100</span>
+                    <span className="font-code text-[24px] font-medium leading-none text-[var(--accent-ink)]">{m.score}</span>
+                    <span className="block text-[11px] text-[var(--ink-muted)]">/ 100</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-5 gap-1.5 text-center text-[11px] tabular">
                   {(['E', 'D', 'A', 'T', 'R'] as const).map((k) => (
-                    <div key={k} className="rounded-[6px] bg-[#0f1216] py-1.5">
-                      <span className="block text-[#8c95a3]">{k}</span>
-                      <strong className="text-[#eff2f6]">{m.breakdown[k]}</strong>
+                    <div key={k} className="rounded-[6px] bg-[var(--bg-sunken)] py-1.5">
+                      <span className="block text-[var(--ink-muted)]">{k}</span>
+                      <strong className="text-[var(--ink-primary)]">{m.breakdown[k]}</strong>
                     </div>
                   ))}
                 </div>
 
-                <p className="m-0 text-[12px] text-[#b0b8c4]">{m.reasons.join(' / ')}</p>
+                <p className="m-0 text-[12px] text-[var(--ink-secondary)]">{m.reasons.join(' / ')}</p>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] text-[#d2d8e0] tabular">
+                  <span className="text-[13px] text-[var(--ink-secondary)] tabular">
                     Base callout: <strong>{m.provider.base_callout_fee ? `₹${m.provider.base_callout_fee}` : 'On inspection'}</strong>
                   </span>
                   <Button variant="primary" size="sm" onClick={() => bookProvider(m)}>

@@ -81,7 +81,7 @@ export function RouteGuard({
 
   if (status === 'checking') {
     return (
-      <div className="flex min-h-[320px] items-center justify-center p-6 text-[14px] text-[#8c95a3]" role="status">
+      <div className="flex min-h-[320px] items-center justify-center p-6 text-[14px] text-[var(--ink-muted)]" role="status">
         Verifying session and permissions…
       </div>
     );
@@ -95,19 +95,19 @@ export function RouteGuard({
   if (status === 'forbidden') {
     return (
       <div className="mx-auto max-w-[540px] py-10">
-        <Card className="flex flex-col gap-4 border-[#d9383e]/45">
-          <div className="flex items-center gap-2.5 text-[#f27c80]">
+        <Card className="flex flex-col gap-4 border-[var(--danger-border)]">
+          <div className="flex items-center gap-2.5 text-[var(--danger-ink)]">
             <ShieldAlert size={20} aria-hidden="true" />
-            <h1 className="font-display m-0 text-[26px] font-medium text-[#eff2f6]">Access denied (403)</h1>
+            <h1 className="font-display m-0 text-[26px] font-medium text-[var(--ink-primary)]">Access denied (403)</h1>
           </div>
-          <p className="m-0 text-[14px] text-[#b0b8c4]">
-            Your verified account role (<strong className="text-[#eff2f6]">{actualRole ?? 'driver'}</strong>) does not have permission to access <code className="font-code text-[#f5a524]">{location.pathname}</code>.
+          <p className="m-0 text-[14px] text-[var(--ink-secondary)]">
+            Your verified account role (<strong className="text-[var(--ink-primary)]">{actualRole ?? 'driver'}</strong>) does not have permission to access <code className="font-code text-[var(--accent-ink)]">{location.pathname}</code>.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Link to="/app/dashboard" className="inline-flex min-h-[40px] items-center rounded-[9px] bg-[#f5a524] px-4 text-[14px] font-medium text-[#111316] no-underline hover:bg-[#ffb63e]">
+            <Link to="/app/dashboard" className="inline-flex min-h-[40px] items-center rounded-[9px] bg-[var(--accent)] px-4 text-[14px] font-medium text-[var(--ink-on-accent)] no-underline hover:bg-[var(--accent-hover)]">
               Return to Driver Cockpit
             </Link>
-            <Link to="/auth" className="inline-flex min-h-[40px] items-center rounded-[9px] border border-[rgba(239,242,246,0.14)] bg-[#1a1e24] px-4 text-[14px] font-medium text-[#eff2f6] no-underline">
+            <Link to="/auth" className="inline-flex min-h-[40px] items-center rounded-[9px] border border-[var(--border-strong)] bg-[var(--bg-raised)] px-4 text-[14px] font-medium text-[var(--ink-primary)] no-underline hover:bg-[var(--bg-hover)]">
               Switch account
             </Link>
           </div>

@@ -13,7 +13,7 @@ export function NotificationsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Notifications</h1>
-          <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">Acceptance updates, quotations, repair status, payments, and maintenance reminders.</p>
+          <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">Acceptance updates, quotations, repair status, payments, and maintenance reminders.</p>
         </div>
         <Button variant="secondary" size="sm" onClick={markAllNotificationsRead}>
           <CheckCheck size={15} /> Mark all read
@@ -22,16 +22,16 @@ export function NotificationsPage() {
 
       <div className="flex flex-col gap-2.5">
         {notifications.map((n) => (
-          <div key={n.id} className={`surface-card flex flex-wrap items-center justify-between gap-3 p-4 ${n.is_read ? 'opacity-70' : 'border-[#f5a524]/45'}`}>
+          <div key={n.id} className={`surface-card flex flex-wrap items-center justify-between gap-3 p-4 ${n.is_read ? 'opacity-70' : 'border-[var(--accent-border)]'}`}>
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
                 <Badge tone={n.category === 'sos' ? 'sos' : 'amber'}>{n.category}</Badge>
                 <strong className="text-[14px]">{n.title}</strong>
               </div>
-              <span className="text-[13px] text-[#b0b8c4]">{n.body}</span>
+              <span className="text-[13px] text-[var(--ink-secondary)]">{n.body}</span>
             </div>
             <div className="flex items-center gap-2">
-              {n.link_path && <Link to={n.link_path} className="text-[13px] text-[#f5a524] no-underline">Open</Link>}
+              {n.link_path && <Link to={n.link_path} className="text-[13px] text-[var(--accent-ink)] no-underline">Open</Link>}
               {!n.is_read && <Button variant="ghost" size="sm" onClick={() => markNotificationRead(n.id)}>Mark read</Button>}
             </div>
           </div>
@@ -66,7 +66,7 @@ export function InsurancePage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Insurance Assistance</h1>
-        <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+        <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
           Store policy records and review claim preparation steps. RoadRescue AI does not promise automatic approval or guaranteed claim settlement.
         </p>
       </div>
@@ -87,8 +87,8 @@ export function InsurancePage() {
             <Card key={p.id} className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <strong className="text-[15px]">{p.insurer_name}</strong>
-                <div className="font-code text-[12px] text-[#f5a524]">{p.policy_number}</div>
-                <span className="text-[12px] text-[#8c95a3]">{p.coverage_type} / Valid until {p.valid_until}</span>
+                <div className="font-code text-[12px] text-[var(--accent-ink)]">{p.policy_number}</div>
+                <span className="text-[12px] text-[var(--ink-muted)]">{p.coverage_type} / Valid until {p.valid_until}</span>
               </div>
               <Badge tone="safe">Stored</Badge>
             </Card>
@@ -97,7 +97,7 @@ export function InsurancePage() {
 
         <Card className="lg:col-span-5">
           <h2 className="m-0 mb-3 text-[16px] font-semibold">Accident documentation checklist</h2>
-          <ul className="m-0 flex flex-col gap-2 pl-4 text-[14px] text-[#d2d8e0]">
+          <ul className="m-0 flex flex-col gap-2 pl-4 text-[14px] text-[var(--ink-secondary)]">
             <li>Confirm everyone is safe; dial 112 for injuries or traffic risk.</li>
             <li>Capture clear wide-angle and close-up photos before moving vehicles if lawful and safe.</li>
             <li>Record registration numbers, time, road marker, and contact details of involved parties.</li>
@@ -122,6 +122,8 @@ export function SettingsPage() {
     addSavedAddress,
     preferredLanguage,
     setPreferredLanguage,
+    theme,
+    setTheme,
     pushNotification,
   } = useAppStore();
 
@@ -141,7 +143,7 @@ export function SettingsPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Profile & Settings</h1>
-        <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+        <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
           {sessionUser ? `Signed in as ${sessionUser.email} (${sessionUser.role})` : 'Demo workspace profile (sign in with Supabase Auth to sync across devices).'}
         </p>
       </div>
@@ -157,7 +159,7 @@ export function SettingsPage() {
           {emergencyContacts.map((c) => (
             <div key={c.id} className="surface-raised flex items-center justify-between p-3 text-[13px]">
               <span><strong>{c.name}</strong> — {c.phone}</span>
-              <button type="button" onClick={() => removeEmergencyContact(c.id)} aria-label={`Delete ${c.name}`} className="text-[#8c95a3] hover:text-[#f27c80]"><Trash2 size={15} /></button>
+              <button type="button" onClick={() => removeEmergencyContact(c.id)} aria-label={`Delete ${c.name}`} className="text-[var(--ink-muted)] hover:text-[var(--danger-ink)]"><Trash2 size={15} /></button>
             </div>
           ))}
         </Card>
@@ -176,6 +178,26 @@ export function SettingsPage() {
 
         <Card className="flex flex-col gap-3">
           <h2 className="m-0 text-[16px] font-semibold">Language & privacy preferences</h2>
+          <Field label="Appearance">
+            <div className="flex gap-2" role="group" aria-label="Color theme">
+              <Button
+                type="button"
+                variant={theme === 'light' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => setTheme('light')}
+              >
+                Daylight Atlas
+              </Button>
+              <Button
+                type="button"
+                variant={theme === 'dark' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => setTheme('dark')}
+              >
+                Warm Asphalt (Night)
+              </Button>
+            </div>
+          </Field>
           <Field label="Language">
             <select className={inputCls} value={preferredLanguage} onChange={(e) => setPreferredLanguage(e.target.value)}>
               <option value="en">English</option>
@@ -184,7 +206,7 @@ export function SettingsPage() {
               <option value="te">Telugu (UI scaffold ready)</option>
             </select>
           </Field>
-          <p className="m-0 text-[12px] text-[#8c95a3]">Location privacy: unaccepted providers only see your coarse area; full pickup address reveals after acceptance.</p>
+          <p className="m-0 text-[12px] text-[var(--ink-muted)]">Location privacy: unaccepted providers only see your coarse area; full pickup address reveals after acceptance.</p>
         </Card>
 
         <Card className="flex flex-col gap-3">
@@ -201,7 +223,7 @@ export function SettingsPage() {
               Request account deletion
             </Button>
           </div>
-          {deleteRequested && <span className="text-[12px] text-[#f5a524]">Deletion request recorded in demo session.</span>}
+          {deleteRequested && <span className="text-[12px] text-[var(--accent-ink)]">Deletion request recorded in demo session.</span>}
         </Card>
       </div>
     </div>

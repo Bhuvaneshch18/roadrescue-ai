@@ -42,7 +42,7 @@ export function ProviderPortalPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Provider Operations Portal</h1>
-          <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+          <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
             Accept authorized requests, submit transparent inspection reports and quotations, and toggle live location sharing explicitly.
           </p>
         </div>
@@ -57,7 +57,7 @@ export function ProviderPortalPage() {
       {requests.length === 0 ? (
         <Card>
           <strong className="block text-[15px]">No incoming assistance requests</strong>
-          <p className="m-0 mt-1 text-[13px] text-[#b0b8c4]">Create a request in the Driver portal or SOS page to walk through the complete provider dispatch lifecycle.</p>
+          <p className="m-0 mt-1 text-[13px] text-[var(--ink-secondary)]">Create a request in the Driver portal or SOS page to walk through the complete provider dispatch lifecycle.</p>
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
@@ -67,9 +67,9 @@ export function ProviderPortalPage() {
               <Card key={r.id} className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <span className="font-code text-[12px] text-[#f5a524]">{r.request_code}</span>
+                    <span className="font-code text-[12px] text-[var(--accent-ink)]">{r.request_code}</span>
                     <h2 className="m-0 text-[18px] font-semibold">{r.service_category} — {r.vehicle_label}</h2>
-                    <p className="m-0 mt-1 text-[13px] text-[#b0b8c4]">
+                    <p className="m-0 mt-1 text-[13px] text-[var(--ink-secondary)]">
                       Location: {accepted ? r.pickup_address : 'Coarse area redacted until you accept this request'}
                     </p>
                   </div>
@@ -172,7 +172,7 @@ export function PartsPortalPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Spare Parts Business Portal</h1>
-        <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+        <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
           Publish OEM and aftermarket SKUs with honest stock timestamps and manage reservation & delivery status.
         </p>
       </div>
@@ -185,8 +185,8 @@ export function PartsPortalPage() {
           <Field label="Price (INR)"><input className={inputCls} type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} /></Field>
           <Field label="Stock qty"><input className={inputCls} type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} /></Field>
           <Button type="submit" variant="primary">Publish SKU</Button>
-          <label className="inline-flex items-center gap-2 text-[13px] text-[#d2d8e0] sm:col-span-5">
-            <input type="checkbox" checked={isOriginal} onChange={(e) => setIsOriginal(e.target.checked)} className="h-4 w-4 accent-[#f5a524]" />
+          <label className="inline-flex items-center gap-2 text-[13px] text-[var(--ink-secondary)] sm:col-span-5">
+            <input type="checkbox" checked={isOriginal} onChange={(e) => setIsOriginal(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
             Original (OEM) part
           </label>
         </form>
@@ -195,11 +195,11 @@ export function PartsPortalPage() {
       {customParts.length > 0 && (
         <Card>
           <h2 className="m-0 mb-3 text-[16px] font-semibold">Your published SKUs ({customParts.length})</h2>
-          <div className="flex flex-col divide-y divide-[rgba(239,242,246,0.08)]">
+          <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
             {customParts.map((p) => (
               <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[13px]">
                 <span><strong>{p.part_name}</strong> ({p.sku}) — {p.stock_qty} in stock</span>
-                <strong className="tabular text-[#f5a524]">₹{p.price}</strong>
+                <strong className="tabular text-[var(--accent-ink)]">₹{p.price}</strong>
               </div>
             ))}
           </div>
@@ -209,13 +209,13 @@ export function PartsPortalPage() {
       <Card>
         <h2 className="m-0 mb-3 text-[16px] font-semibold">Incoming orders & reservations ({orders.length})</h2>
         {orders.length === 0 ? (
-          <span className="text-[13px] text-[#8c95a3]">No orders yet — reserve or order a part in the Driver Spare Parts Marketplace to test fulfillment.</span>
+          <span className="text-[13px] text-[var(--ink-muted)]">No orders yet — reserve or order a part in the Driver Spare Parts Marketplace to test fulfillment.</span>
         ) : (
           <div className="flex flex-col gap-2">
             {orders.map((o) => (
               <div key={o.id} className="surface-raised flex flex-wrap items-center justify-between gap-3 p-3 text-[13px]">
-                <div><span className="font-code text-[#f5a524]">{o.order_code}</span> — {o.part_name} (₹{o.total_amount})</div>
-                <select className="min-h-[36px] rounded-[7px] border border-[rgba(239,242,246,0.14)] bg-[#0f1216] px-2 text-[12px] text-[#eff2f6]" value={o.delivery_status} onChange={(e) => updateOrderStatus(o.id, e.target.value as typeof o.delivery_status)}>
+                <div><span className="font-code text-[var(--accent-ink)]">{o.order_code}</span> — {o.part_name} (₹{o.total_amount})</div>
+                <select className="min-h-[36px] rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-sunken)] px-2 text-[12px] text-[var(--ink-primary)]" value={o.delivery_status} onChange={(e) => updateOrderStatus(o.id, e.target.value as typeof o.delivery_status)}>
                   <option value="pending">pending</option>
                   <option value="confirmed">confirmed</option>
                   <option value="packed">packed</option>
@@ -242,16 +242,16 @@ export function AdminPortalPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Administrator Control Portal</h1>
-        <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+        <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
           Oversight for SOS monitoring, suspicious quotation flags, duplicate provider checks, complaint resolution, and matching formula weights.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4">
-        <Card><span className="text-[12px] text-[#8c95a3]">Active requests</span><strong className="mt-1 block text-[26px] tabular">{requests.length}</strong></Card>
-        <Card><span className="text-[12px] text-[#8c95a3]">Emergency SOS</span><strong className="mt-1 block text-[26px] text-[#f27c80] tabular">{emergencyCount}</strong></Card>
-        <Card><span className="text-[12px] text-[#8c95a3]">Suspicious quotes</span><strong className="mt-1 block text-[26px] text-[#f5a524] tabular">{suspiciousCount}</strong></Card>
-        <Card><span className="text-[12px] text-[#8c95a3]">Registered vehicles (demo)</span><strong className="mt-1 block text-[26px] tabular">{vehicles.length}</strong></Card>
+        <Card><span className="text-[12px] text-[var(--ink-muted)]">Active requests</span><strong className="mt-1 block text-[26px] tabular">{requests.length}</strong></Card>
+        <Card><span className="text-[12px] text-[var(--ink-muted)]">Emergency SOS</span><strong className="mt-1 block text-[26px] text-[var(--danger-ink)] tabular">{emergencyCount}</strong></Card>
+        <Card><span className="text-[12px] text-[var(--ink-muted)]">Suspicious quotes</span><strong className="mt-1 block text-[26px] text-[var(--accent-ink)] tabular">{suspiciousCount}</strong></Card>
+        <Card><span className="text-[12px] text-[var(--ink-muted)]">Registered vehicles (demo)</span><strong className="mt-1 block text-[26px] tabular">{vehicles.length}</strong></Card>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -280,13 +280,13 @@ export function AdminPortalPage() {
         <Card className="flex flex-col gap-3">
           <h2 className="m-0 text-[16px] font-semibold">Complaints & disputes queue ({complaints.length})</h2>
           {complaints.length === 0 ? (
-            <span className="text-[13px] text-[#8c95a3]">No open complaints or disputes in this session.</span>
+            <span className="text-[13px] text-[var(--ink-muted)]">No open complaints or disputes in this session.</span>
           ) : (
             complaints.map((c) => (
               <div key={c.id} className="surface-raised flex flex-wrap items-center justify-between gap-2 p-3 text-[13px]">
                 <div>
                   <strong>{c.subject}</strong>
-                  <div className="text-[12px] text-[#8c95a3]">{c.kind} — {c.status}</div>
+                  <div className="text-[12px] text-[var(--ink-muted)]">{c.kind} — {c.status}</div>
                 </div>
                 {c.status === 'open' && (
                   <Button variant="secondary" size="sm" onClick={() => resolveComplaint(c.id, 'resolved')}>Resolve</Button>

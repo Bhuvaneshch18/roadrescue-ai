@@ -52,7 +52,7 @@ export function SparePartsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Spare Parts Marketplace</h1>
-          <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+          <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
             Original (OEM) and aftermarket compatibility directory. Stock counts reflect the merchant's last update timestamp — never guessed.
           </p>
         </div>
@@ -76,8 +76,8 @@ export function SparePartsPage() {
           <option value="truck">Truck</option>
           <option value="bus">Bus</option>
         </select>
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[14px] text-[#d2d8e0]">
-          <input type="checkbox" checked={originalOnly} onChange={(e) => setOriginalOnly(e.target.checked)} className="h-4 w-4 accent-[#f5a524]" />
+        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[14px] text-[var(--ink-secondary)]">
+          <input type="checkbox" checked={originalOnly} onChange={(e) => setOriginalOnly(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
           Show Original (OEM) parts only
         </label>
       </Card>
@@ -90,16 +90,16 @@ export function SparePartsPage() {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone={p.is_original ? 'safe' : 'neutral'}>{p.is_original ? 'Original (OEM)' : 'Aftermarket'}</Badge>
-                  <span className="font-code text-[12px] text-[#8c95a3]">{p.sku}</span>
+                  <span className="font-code text-[12px] text-[var(--ink-muted)]">{p.sku}</span>
                 </div>
                 <h2 className="m-0 text-[16px] font-semibold">{p.part_name}</h2>
-                <span className="text-[13px] text-[#b0b8c4]">{p.brand} — {p.business_name}</span>
-                <span className="text-[12px] text-[#8c95a3]">Fits: {p.compatible_categories.join(', ')}</span>
-                <span className="text-[12px] text-[#8c95a3] tabular">
+                <span className="text-[13px] text-[var(--ink-secondary)]">{p.brand} — {p.business_name}</span>
+                <span className="text-[12px] text-[var(--ink-muted)]">Fits: {p.compatible_categories.join(', ')}</span>
+                <span className="text-[12px] text-[var(--ink-muted)] tabular">
                   Stock: {p.stock_qty} (updated {new Date(p.last_inventory_updated_at).toLocaleDateString()})
                 </span>
               </div>
-              <div className="flex flex-col gap-2 border-t border-[rgba(239,242,246,0.08)] pt-3">
+              <div className="flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-3">
                 <strong className="text-[20px] tabular">₹{p.price.toLocaleString()}</strong>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="primary" onClick={() => handleOrder(p, 'order')}>Order</Button>
@@ -115,11 +115,11 @@ export function SparePartsPage() {
       {orders.length > 0 && (
         <Card>
           <h2 className="m-0 mb-3 text-[16px] font-semibold">Your reservations & orders</h2>
-          <div className="flex flex-col divide-y divide-[rgba(239,242,246,0.08)]">
+          <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
             {orders.map((o) => (
               <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[13px]">
                 <div>
-                  <span className="font-code text-[#f5a524]">{o.order_code}</span> — <strong>{o.part_name}</strong> ({o.order_type})
+                  <span className="font-code text-[var(--accent-ink)]">{o.order_code}</span> — <strong>{o.part_name}</strong> ({o.order_type})
                 </div>
                 <Badge tone="ev">{o.delivery_status}</Badge>
               </div>
@@ -134,9 +134,9 @@ export function SparePartsPage() {
             <div key={c.id} className="surface-raised flex items-center justify-between p-3 text-[13px]">
               <div>
                 <strong>{c.part_name}</strong>
-                <div className="text-[#8c95a3]">{c.brand} / {c.is_original ? 'OEM' : 'Aftermarket'} / {c.compatible_categories.join(', ')}</div>
+                <div className="text-[var(--ink-muted)]">{c.brand} / {c.is_original ? 'OEM' : 'Aftermarket'} / {c.compatible_categories.join(', ')}</div>
               </div>
-              <strong className="tabular text-[#f5a524]">₹{c.price}</strong>
+              <strong className="tabular text-[var(--accent-ink)]">₹{c.price}</strong>
             </div>
           ))}
         </div>

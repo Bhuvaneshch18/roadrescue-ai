@@ -46,7 +46,7 @@ export function VehiclesPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Vehicle Garage</h1>
-        <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+        <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
           Manage multiple two-wheelers, cars, buses, trucks, and EVs. No OBD-II hardware or vehicle modifications needed.
         </p>
       </div>
@@ -126,7 +126,7 @@ export function VehiclesPage() {
 
               <div className="sm:col-span-2">
                 <Button type="submit" variant="primary" className="w-full">Save vehicle profile</Button>
-                {savedNotice && <p className="mt-2 text-[13px] text-[#24b881]">{savedNotice}</p>}
+                {savedNotice && <p className="mt-2 text-[13px] text-[var(--success-ink)]">{savedNotice}</p>}
               </div>
             </form>
           </Card>
@@ -136,26 +136,26 @@ export function VehiclesPage() {
             {vehicles.map((v) => {
               const selected = v.id === selectedVehicleId;
               return (
-                <div key={v.id} className={`surface-card flex items-center justify-between gap-4 p-4 ${selected ? 'border-[#f5a524]/60' : ''}`}>
+                <div key={v.id} className={`surface-card flex items-center justify-between gap-4 p-4 ${selected ? 'border-[var(--accent-border)]' : ''}`}>
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <strong className="text-[15px]">{v.manufacturer} {v.model}</strong>
                       <Badge tone={v.category === 'ev' ? 'ev' : 'amber'}>{v.category.replace('_', ' ')}</Badge>
                     </div>
-                    <span className="text-[13px] text-[#b0b8c4] tabular">
+                    <span className="text-[13px] text-[var(--ink-secondary)] tabular">
                       {v.year} / {v.fuel_type}{v.mileage_km ? ` / ${v.mileage_km.toLocaleString()} km` : ''}{v.ev_connector_type ? ` / ${v.ev_connector_type}` : ''}
                     </span>
-                    {v.registration_number && <span className="font-code text-[12px] text-[#8c95a3]">{v.registration_number}</span>}
+                    {v.registration_number && <span className="font-code text-[12px] text-[var(--ink-muted)]">{v.registration_number}</span>}
                   </div>
                   <div className="flex items-center gap-2">
                     <Button variant={selected ? 'secondary' : 'ghost'} size="sm" onClick={() => selectVehicle(v.id)}>
-                      {selected ? <><SquareCheck size={14} className="text-[#24b881]" /> Active</> : 'Select'}
+                      {selected ? <><SquareCheck size={14} className="text-[var(--success-ink)]" /> Active</> : 'Select'}
                     </Button>
                     <button
                       type="button"
                       onClick={() => deleteVehicle(v.id)}
                       aria-label={`Remove ${v.manufacturer} ${v.model}`}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[#8c95a3] hover:bg-[#d9383e]/15 hover:text-[#f27c80]"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-ink)]"
                     >
                       <Trash2 size={15} aria-hidden="true" />
                     </button>
@@ -169,7 +169,7 @@ export function VehiclesPage() {
         <div className="lg:col-span-6">
           <div className="sticky top-24 flex flex-col gap-3">
             <VehicleScene3D category={category} height={420} onSelectCategory={setCategory} />
-            <p className="m-0 text-[12px] text-[#8c95a3]">
+            <p className="m-0 text-[12px] text-[var(--ink-muted)]">
               Interactive 3D chassis updates automatically as you switch vehicle category above.
             </p>
           </div>

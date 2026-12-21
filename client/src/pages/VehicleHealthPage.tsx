@@ -50,7 +50,7 @@ export function VehicleHealthPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12]">Vehicle Health Dashboard</h1>
-          <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+          <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
             Software-only maintenance timeline. Shows only user-reported records and completed service jobs — zero fake live OBD-II sensor readings.
           </p>
         </div>
@@ -59,10 +59,10 @@ export function VehicleHealthPage() {
 
       {vehicle && (
         <Card className="grid gap-4 sm:grid-cols-4">
-          <div><span className="block text-[12px] text-[#8c95a3]">Vehicle</span><strong className="text-[15px]">{vehicle.manufacturer} {vehicle.model}</strong></div>
-          <div><span className="block text-[12px] text-[#8c95a3]">Reported odometer</span><strong className="text-[15px] tabular">{vehicle.mileage_km ? `${vehicle.mileage_km.toLocaleString()} km` : 'Not supplied'}</strong></div>
-          <div><span className="block text-[12px] text-[#8c95a3]">Tyre date</span><strong className="text-[15px] tabular">{vehicle.tyre_replaced_date ?? 'Not supplied'}</strong></div>
-          <div><span className="block text-[12px] text-[#8c95a3]">Battery date</span><strong className="text-[15px] tabular">{vehicle.battery_replaced_date ?? 'Not supplied'}</strong></div>
+          <div><span className="block text-[12px] text-[var(--ink-muted)]">Vehicle</span><strong className="text-[15px]">{vehicle.manufacturer} {vehicle.model}</strong></div>
+          <div><span className="block text-[12px] text-[var(--ink-muted)]">Reported odometer</span><strong className="text-[15px] tabular">{vehicle.mileage_km ? `${vehicle.mileage_km.toLocaleString()} km` : 'Not supplied'}</strong></div>
+          <div><span className="block text-[12px] text-[var(--ink-muted)]">Tyre date</span><strong className="text-[15px] tabular">{vehicle.tyre_replaced_date ?? 'Not supplied'}</strong></div>
+          <div><span className="block text-[12px] text-[var(--ink-muted)]">Battery date</span><strong className="text-[15px] tabular">{vehicle.battery_replaced_date ?? 'Not supplied'}</strong></div>
         </Card>
       )}
 
@@ -90,17 +90,17 @@ export function VehicleHealthPage() {
 
           <Card>
             <h2 className="m-0 mb-3 text-[16px] font-semibold">Maintenance timeline</h2>
-            <div className="flex flex-col divide-y divide-[rgba(239,242,246,0.08)]">
+            <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
               {vehRecords.map((r) => (
                 <div key={r.id} className="flex flex-col gap-1 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong className="text-[14px]">{r.title}</strong>
                     <Badge tone="amber">{r.record_type}</Badge>
                   </div>
-                  <span className="text-[12px] text-[#8c95a3] tabular">
+                  <span className="text-[12px] text-[var(--ink-muted)] tabular">
                     {r.recorded_at}{r.odometer_km ? ` / ${r.odometer_km.toLocaleString()} km` : ''}{r.warranty_until ? ` / Warranty until ${r.warranty_until}` : ''}
                   </span>
-                  {r.notes && <span className="text-[13px] text-[#b0b8c4]">{r.notes}</span>}
+                  {r.notes && <span className="text-[13px] text-[var(--ink-secondary)]">{r.notes}</span>}
                 </div>
               ))}
             </div>
@@ -123,15 +123,15 @@ export function VehicleHealthPage() {
                   key={r.id}
                   type="button"
                   onClick={() => toggleReminderStatus(r.id)}
-                  className="surface-raised flex items-center justify-between gap-2 p-3 text-left text-[13px] hover:bg-[#222730]"
+                  className="surface-raised flex items-center justify-between gap-2 p-3 text-left text-[13px] hover:bg-[var(--bg-hover)]"
                 >
                   <span className="inline-flex items-center gap-2">
                     {r.status === 'completed'
-                      ? <SquareCheck size={16} className="text-[#24b881]" />
-                      : <Circle size={16} className="text-[#8c95a3]" />}
-                    <span className={r.status === 'completed' ? 'line-through text-[#8c95a3]' : 'text-[#eff2f6]'}>{r.title}</span>
+                      ? <SquareCheck size={16} className="text-[var(--success-ink)]" />
+                      : <Circle size={16} className="text-[var(--ink-muted)]" />}
+                    <span className={r.status === 'completed' ? 'line-through text-[var(--ink-muted)]' : 'text-[var(--ink-primary)]'}>{r.title}</span>
                   </span>
-                  <span className="text-[12px] text-[#8c95a3] tabular">{r.due_date}</span>
+                  <span className="text-[12px] text-[var(--ink-muted)] tabular">{r.due_date}</span>
                 </button>
               ))}
             </div>

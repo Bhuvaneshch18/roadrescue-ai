@@ -19,10 +19,10 @@ export function Button({
     lg: 'min-h-[48px] px-5 text-[15px]',
   }[size];
   const variants = {
-    primary: 'bg-[#f5a524] text-[#111316] hover:bg-[#ffb63e] border border-transparent',
-    secondary: 'bg-[#1a1e24] text-[#eff2f6] hover:bg-[#222730] border border-[rgba(239,242,246,0.12)]',
-    sos: 'bg-[#d9383e] text-white hover:bg-[#eb474d] border border-transparent',
-    ghost: 'bg-transparent text-[#b0b8c4] hover:text-[#eff2f6] hover:bg-[#1a1e24] border border-transparent',
+    primary: 'bg-[var(--accent)] text-[var(--ink-on-accent)] hover:bg-[var(--accent-hover)] border border-transparent',
+    secondary: 'bg-[var(--bg-raised)] text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]',
+    sos: 'bg-[var(--danger)] text-[var(--ink-on-danger)] hover:bg-[var(--danger-hover)] border border-transparent',
+    ghost: 'bg-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-raised)] border border-transparent',
   }[variant];
 
   return (
@@ -40,14 +40,14 @@ export function Badge({
   children: React.ReactNode;
 }) {
   const dot = {
-    neutral: '#8c95a3',
-    amber: '#f5a524',
-    safe: '#24b881',
-    ev: '#56a2f5',
-    sos: '#d9383e',
+    neutral: 'var(--ink-muted)',
+    amber: 'var(--warning-ink)',
+    safe: 'var(--success-ink)',
+    ev: 'var(--info-ink)',
+    sos: 'var(--danger-ink)',
   }[tone];
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[rgba(239,242,246,0.10)] bg-[#1a1e24] px-2.5 py-1 text-[12px] font-medium text-[#eff2f6]">
+    <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-raised)] px-2.5 py-1 text-[12px] font-medium text-[var(--ink-primary)]">
       <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dot }} aria-hidden="true" />
       {children}
     </span>
@@ -71,8 +71,8 @@ export function EmptyState({
 }) {
   return (
     <div className="surface-card flex flex-col items-start gap-3 p-6">
-      <h3 className="m-0 text-[16px] font-semibold text-[#eff2f6]">{title}</h3>
-      <p className="m-0 max-w-md text-[14px] text-[#b0b8c4]">{description}</p>
+      <h3 className="m-0 text-[16px] font-semibold text-[var(--ink-primary)]">{title}</h3>
+      <p className="m-0 max-w-md text-[14px] text-[var(--ink-secondary)]">{description}</p>
       {actionLabel && onAction && (
         <Button variant="primary" size="md" onClick={onAction}>
           {actionLabel}
@@ -86,12 +86,12 @@ export function ErrorBanner({ title, message }: { title: string; message: string
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-[10px] border border-[#d9383e]/45 bg-[#d9383e]/12 p-4 text-[14px] text-[#eff2f6]"
+      className="flex items-start gap-3 rounded-[10px] border border-[var(--danger-border)] bg-[var(--danger-soft)] p-4 text-[14px] text-[var(--ink-primary)]"
     >
-      <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#f27c80]" aria-hidden="true" />
+      <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[var(--danger-ink)]" aria-hidden="true" />
       <div className="flex flex-col gap-0.5">
         <strong className="font-semibold">{title}</strong>
-        <span className="text-[13px] text-[#d9dfe7]">{message}</span>
+        <span className="text-[13px] text-[var(--ink-secondary)]">{message}</span>
       </div>
     </div>
   );
@@ -130,15 +130,15 @@ export function DialogModal({
         onClose();
       }}
     >
-      <div className="flex items-center justify-between border-b border-[rgba(239,242,246,0.09)] px-5 py-4">
-        <h2 id="rr-dialog-title" className="m-0 font-display text-[22px] font-medium text-[#eff2f6]">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
+        <h2 id="rr-dialog-title" className="font-display m-0 text-[22px] font-medium text-[var(--ink-primary)]">
           {title}
         </h2>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] text-[#b0b8c4] hover:bg-[#1a1e24] hover:text-[#eff2f6]"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
         >
           <X size={18} aria-hidden="true" />
         </button>
@@ -158,13 +158,13 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#d4dae3]">
+    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[var(--ink-primary)]">
       <span>{label}</span>
       {children}
-      {hint && <span className="text-[12px] font-normal text-[#8c95a3]">{hint}</span>}
+      {hint && <span className="text-[12px] font-normal text-[var(--ink-muted)]">{hint}</span>}
     </label>
   );
 }
 
 export const inputCls =
-  'min-h-[44px] w-full rounded-[9px] border border-[rgba(239,242,246,0.14)] bg-[#0f1216] px-3 py-2 text-[14px] text-[#eff2f6] placeholder:text-[#7c8594] focus:border-[#f5a524]';
+  'min-h-[44px] w-full rounded-[9px] border border-[var(--border-strong)] bg-[var(--bg-sunken)] px-3 py-2 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)]';

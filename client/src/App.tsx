@@ -4,6 +4,19 @@ import { MotionConfig } from 'framer-motion';
 import { AppShell } from './components/layout/AppShell';
 import { RouteGuard } from './components/auth/RouteGuard';
 import { supabase } from './services/supabase';
+import { useAppStore } from './store/useAppStore';
+
+function ThemeSync() {
+  const theme = useAppStore((s) => s.theme);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#151412' : '#F2F4F7');
+    }
+  }, [theme]);
+  return null;
+}
 
 function AuthCallbackBridge() {
   const location = useLocation();
@@ -65,7 +78,7 @@ const AdminPortalPage = lazy(() => import('./pages/PortalsPages').then((m) => ({
 
 function PageLoader() {
   return (
-    <div className="flex min-h-[280px] items-center justify-center p-8 text-[14px] text-[#8c95a3]" role="status" aria-live="polite">
+    <div className="flex min-h-[280px] items-center justify-center p-8 text-[14px] text-[var(--ink-muted)]" role="status" aria-live="polite">
       Loading view…
     </div>
   );
@@ -74,6 +87,7 @@ function PageLoader() {
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
+      <ThemeSync />
       <BrowserRouter>
         <AuthCallbackBridge />
         <Suspense fallback={<PageLoader />}>

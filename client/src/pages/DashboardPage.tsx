@@ -34,24 +34,25 @@ export function DashboardPage() {
         <div className="flex flex-col gap-5 lg:col-span-5">
           <Link
             to="/app/vehicles"
-            className="inline-flex w-fit items-center gap-2 text-[13px] font-medium text-[#d2d8e0] no-underline transition-colors hover:text-[#f5a524]"
+            className="inline-flex w-fit items-center gap-2 text-[13px] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent-ink)]"
           >
             <span
               className="inline-block h-2 w-2 rounded-full"
-              style={{ backgroundColor: vehicle?.category === 'ev' ? '#56a2f5' : '#f5a524' }}
+              style={{ backgroundColor: vehicle?.category === 'ev' ? 'var(--info)' : 'var(--accent)' }}
               aria-hidden="true"
             />
             <span>{vehicle ? `${vehicle.manufacturer} ${vehicle.model}` : 'Add a vehicle'}</span>
-            <ChevronRight size={14} className="text-[#8c95a3]" aria-hidden="true" />
+            <ChevronRight size={14} className="text-[var(--ink-muted)]" aria-hidden="true" />
           </Link>
 
-          <h1 className="font-display m-0 text-[38px] font-medium leading-[1.08] text-[#eff2f6] sm:text-[48px]">
+          <h1 className="font-display m-0 text-[38px] font-medium leading-[1.08] text-[var(--ink-primary)] sm:text-[48px]">
             What’s happening with your vehicle?
           </h1>
 
           <form
             onSubmit={handleQuickAnalyze}
-            className="flex min-h-[54px] items-center gap-2 rounded-[12px] border border-[rgba(239,242,246,0.14)] bg-[#13161b] p-1.5 pl-4"
+            className="flex min-h-[54px] items-center gap-2 rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-card)] p-1.5 pl-4"
+            style={{ boxShadow: 'var(--shadow-card)' }}
           >
             <input
               type="text"
@@ -59,7 +60,7 @@ export function DashboardPage() {
               onChange={(e) => setQuickSymptom(e.target.value)}
               placeholder="Describe a warning light, noise, or fault"
               aria-label="Describe a vehicle symptom"
-              className="w-full border-0 bg-transparent text-[14px] text-[#eff2f6] placeholder:text-[#7c8594] focus:outline-none"
+              className="w-full border-0 bg-transparent text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
             />
             <Button type="submit" variant="primary" size="md" className="shrink-0">
               Analyze
@@ -67,11 +68,11 @@ export function DashboardPage() {
           </form>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
-            <Link to="/app/journey" className="inline-flex min-h-[36px] items-center gap-1 font-medium text-[#d2d8e0] no-underline hover:text-[#f5a524]">
+            <Link to="/app/journey" className="inline-flex min-h-[36px] items-center gap-1 font-medium text-[var(--ink-secondary)] no-underline hover:text-[var(--accent-ink)]">
               Plan a journey
               <ChevronRight size={14} aria-hidden="true" />
             </Link>
-            <Link to="/app/services" className="inline-flex min-h-[36px] items-center gap-1 font-medium text-[#d2d8e0] no-underline hover:text-[#24b881]">
+            <Link to="/app/services" className="inline-flex min-h-[36px] items-center gap-1 font-medium text-[var(--ink-secondary)] no-underline hover:text-[var(--success-ink)]">
               Nearby services
               <ChevronRight size={14} aria-hidden="true" />
             </Link>
@@ -93,37 +94,37 @@ export function DashboardPage() {
       {/* Core status cards (honest data — zero fake live telemetry) */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-[#8c95a3]">Vehicle health log</span>
+          <span className="text-[12px] text-[var(--ink-muted)]">Vehicle health log</span>
           <strong className="text-[17px] font-semibold">
             {openReminders.length > 0 ? `${openReminders.length} reminder open` : 'Up to date'}
           </strong>
-          <Link to="/app/health" className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#f5a524] no-underline">
+          <Link to="/app/health" className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent-ink)] no-underline">
             View maintenance log <ChevronRight size={13} aria-hidden="true" />
           </Link>
         </Card>
 
         <Card className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-[#8c95a3]">Journey readiness</span>
+          <span className="text-[12px] text-[var(--ink-muted)]">Journey readiness</span>
           <strong className="text-[17px] font-semibold">Route & weather check</strong>
-          <Link to="/app/journey" className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#56a2f5] no-underline">
+          <Link to="/app/journey" className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--info-ink)] no-underline">
             Open planner <ChevronRight size={13} aria-hidden="true" />
           </Link>
         </Card>
 
         <Card className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-[#8c95a3]">Nearby services</span>
+          <span className="text-[12px] text-[var(--ink-muted)]">Nearby services</span>
           <strong className="text-[17px] font-semibold">Verified directory</strong>
-          <Link to="/app/services" className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#24b881] no-underline">
+          <Link to="/app/services" className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--success-ink)] no-underline">
             Open map & match <ChevronRight size={13} aria-hidden="true" />
           </Link>
         </Card>
 
         <Card className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-[#8c95a3]">Official emergency lines</span>
+          <span className="text-[12px] text-[var(--ink-muted)]">Official emergency lines</span>
           <strong className="text-[17px] font-semibold tabular">
             {OFFLINE_HELPLINES.unified} / {OFFLINE_HELPLINES.highway_helpline}
           </strong>
-          <span className="text-[12px] text-[#8c95a3]">Separate from RoadRescue dispatch</span>
+          <span className="text-[12px] text-[var(--ink-muted)]">Separate from RoadRescue dispatch</span>
         </Card>
       </section>
 
@@ -132,10 +133,10 @@ export function DashboardPage() {
         <Card className="flex flex-col gap-4 lg:col-span-7">
           <div className="flex items-center justify-between gap-2">
             <h2 className="m-0 text-[16px] font-semibold">Recent assistance requests</h2>
-            <Link to="/app/requests" className="text-[13px] text-[#f5a524] no-underline">Manage all</Link>
+            <Link to="/app/requests" className="text-[13px] font-medium text-[var(--accent-ink)] no-underline">Manage all</Link>
           </div>
           {requests.length === 0 ? (
-            <div className="rounded-[10px] border border-[rgba(239,242,246,0.08)] bg-[#0f1216] p-5 text-[14px] text-[#b0b8c4]">
+            <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-sunken)] p-5 text-[14px] text-[var(--ink-secondary)]">
               No active assistance requests yet. Start with symptom diagnosis or create a direct booking when needed.
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="primary" onClick={() => navigate('/app/requests')}>New request</Button>
@@ -143,11 +144,11 @@ export function DashboardPage() {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col divide-y divide-[rgba(239,242,246,0.07)]">
+            <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
               {requests.slice(0, 4).map((r) => (
-                <Link key={r.id} to={`/app/requests/${r.id}`} className="flex items-center justify-between gap-3 py-3 text-[#eff2f6] no-underline hover:text-[#f5a524]">
+                <Link key={r.id} to={`/app/requests/${r.id}`} className="flex items-center justify-between gap-3 py-3 text-[var(--ink-primary)] no-underline hover:text-[var(--accent-ink)]">
                   <div className="flex flex-col">
-                    <span className="font-code text-[12px] text-[#f5a524]">{r.request_code}</span>
+                    <span className="font-code text-[12px] text-[var(--accent-ink)]">{r.request_code}</span>
                     <span className="text-[14px]">{r.service_category} — {r.pickup_address}</span>
                   </div>
                   <Badge tone={r.is_emergency ? 'sos' : 'amber'}>{r.status.replace(/_/g, ' ')}</Badge>
@@ -159,17 +160,17 @@ export function DashboardPage() {
 
         <Card className="flex flex-col gap-3 lg:col-span-5">
           <h2 className="m-0 text-[16px] font-semibold">Shortcuts</h2>
-          <Link to="/app/diagnose" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[#eff2f6] no-underline hover:bg-[#222730]">
-            <span className="inline-flex items-center gap-2.5"><Wrench size={16} className="text-[#f5a524]" /> AI Symptom Diagnosis ({diagnoses.length})</span>
-            <ChevronRight size={15} className="text-[#8c95a3]" />
+          <Link to="/app/diagnose" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[var(--ink-primary)] no-underline hover:bg-[var(--bg-hover)]">
+            <span className="inline-flex items-center gap-2.5"><Wrench size={16} className="text-[var(--accent-ink)]" /> AI Symptom Diagnosis ({diagnoses.length})</span>
+            <ChevronRight size={15} className="text-[var(--ink-muted)]" />
           </Link>
-          <Link to="/app/charging" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[#eff2f6] no-underline hover:bg-[#222730]">
-            <span className="inline-flex items-center gap-2.5"><BatteryCharging size={16} className="text-[#56a2f5]" /> Fuel & EV Charging Stations</span>
-            <ChevronRight size={15} className="text-[#8c95a3]" />
+          <Link to="/app/charging" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[var(--ink-primary)] no-underline hover:bg-[var(--bg-hover)]">
+            <span className="inline-flex items-center gap-2.5"><BatteryCharging size={16} className="text-[var(--info-ink)]" /> Fuel & EV Charging Stations</span>
+            <ChevronRight size={15} className="text-[var(--ink-muted)]" />
           </Link>
-          <Link to="/app/services" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[#eff2f6] no-underline hover:bg-[#222730]">
-            <span className="inline-flex items-center gap-2.5"><MapPin size={16} className="text-[#24b881]" /> Nearby Map & Provider Match</span>
-            <ChevronRight size={15} className="text-[#8c95a3]" />
+          <Link to="/app/services" className="surface-raised flex items-center justify-between p-3.5 text-[14px] text-[var(--ink-primary)] no-underline hover:bg-[var(--bg-hover)]">
+            <span className="inline-flex items-center gap-2.5"><MapPin size={16} className="text-[var(--success-ink)]" /> Nearby Map & Provider Match</span>
+            <ChevronRight size={15} className="text-[var(--ink-muted)]" />
           </Link>
         </Card>
       </section>

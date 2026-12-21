@@ -80,8 +80,8 @@ export function SOSPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12] text-[#eff2f6]">Emergency SOS Dispatch</h1>
-          <p className="m-0 mt-1 text-[14px] text-[#b0b8c4]">
+          <h1 className="font-display m-0 text-[34px] font-medium leading-[1.12] text-[var(--ink-primary)]">Emergency SOS Dispatch</h1>
+          <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
             RoadRescue AI coordinates roadside mechanics, towing, and spare parts. For injuries, fire, or crime, call official emergency services directly below.
           </p>
         </div>
@@ -90,26 +90,26 @@ export function SOSPage() {
 
       {/* Official emergency services strip — clearly separated */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <a href={`tel:${OFFLINE_HELPLINES.unified}`} className="flex items-center justify-between rounded-[12px] border border-[#d9383e]/55 bg-[#d9383e]/16 p-4 text-white no-underline hover:bg-[#d9383e]/25">
+        <a href={`tel:${OFFLINE_HELPLINES.unified}`} className="flex items-center justify-between rounded-[12px] border border-[var(--danger-border)] bg-[var(--danger-soft)] p-4 text-[var(--ink-primary)] no-underline hover:bg-[var(--danger-soft)]">
           <div>
-            <span className="block text-[12px] text-[#ffd4d6]">Official Unified Emergency</span>
+            <span className="block text-[12px] text-[var(--ink-secondary)]">Official Unified Emergency</span>
             <strong className="text-[22px] tabular">Dial {OFFLINE_HELPLINES.unified}</strong>
           </div>
           <PhoneCall size={22} aria-hidden="true" />
         </a>
-        <a href={`tel:${OFFLINE_HELPLINES.ambulance}`} className="surface-card flex items-center justify-between p-4 text-[#eff2f6] no-underline hover:bg-[#1a1e24]">
+        <a href={`tel:${OFFLINE_HELPLINES.ambulance}`} className="surface-card flex items-center justify-between p-4 text-[var(--ink-primary)] no-underline hover:bg-[var(--bg-raised)]">
           <div>
-            <span className="block text-[12px] text-[#8c95a3]">Ambulance (Official)</span>
+            <span className="block text-[12px] text-[var(--ink-muted)]">Ambulance (Official)</span>
             <strong className="text-[22px] tabular">Dial {OFFLINE_HELPLINES.ambulance}</strong>
           </div>
-          <PhoneCall size={20} className="text-[#f5a524]" aria-hidden="true" />
+          <PhoneCall size={20} className="text-[var(--accent-ink)]" aria-hidden="true" />
         </a>
-        <a href={`tel:${OFFLINE_HELPLINES.highway_helpline}`} className="surface-card flex items-center justify-between p-4 text-[#eff2f6] no-underline hover:bg-[#1a1e24]">
+        <a href={`tel:${OFFLINE_HELPLINES.highway_helpline}`} className="surface-card flex items-center justify-between p-4 text-[var(--ink-primary)] no-underline hover:bg-[var(--bg-raised)]">
           <div>
-            <span className="block text-[12px] text-[#8c95a3]">National Highway Helpline</span>
+            <span className="block text-[12px] text-[var(--ink-muted)]">National Highway Helpline</span>
             <strong className="text-[22px] tabular">Dial {OFFLINE_HELPLINES.highway_helpline}</strong>
           </div>
-          <PhoneCall size={20} className="text-[#56a2f5]" aria-hidden="true" />
+          <PhoneCall size={20} className="text-[var(--info-ink)]" aria-hidden="true" />
         </a>
       </div>
 
@@ -117,7 +117,7 @@ export function SOSPage() {
         <Card className="lg:col-span-7">
           <form onSubmit={handleDispatch} className="flex flex-col gap-5">
             <div>
-              <span className="mb-2 block text-[13px] font-medium text-[#d4dae3]">Emergency category</span>
+              <span className="mb-2 block text-[13px] font-medium text-[var(--ink-primary)]">Emergency category</span>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {EMERGENCY_TYPES.map((t) => (
                   <button
@@ -127,8 +127,8 @@ export function SOSPage() {
                     onClick={() => setEmergencyType(t.id)}
                     className={`min-h-[44px] rounded-[9px] border px-2.5 text-[13px] font-medium transition-colors ${
                       emergencyType === t.id
-                        ? 'border-[#d9383e] bg-[#d9383e] text-white'
-                        : 'border-[rgba(239,242,246,0.12)] bg-[#1a1e24] text-[#d2d8e0] hover:border-[#d9383e]/60'
+                        ? 'border-[var(--danger)] bg-[var(--danger)] text-[var(--ink-on-danger)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-raised)] text-[var(--ink-secondary)] hover:border-[var(--danger-border)]'
                     }`}
                   >
                     {t.label}
@@ -139,7 +139,7 @@ export function SOSPage() {
 
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[13px] font-medium text-[#d4dae3]">Pickup location (manual fallback if GPS denied)</span>
+                <span className="text-[13px] font-medium text-[var(--ink-primary)]">Pickup location (manual fallback if GPS denied)</span>
                 <Button type="button" variant="secondary" size="sm" onClick={requestGps}>
                   <MapPin size={14} aria-hidden="true" /> Use current GPS
                 </Button>
@@ -151,7 +151,7 @@ export function SOSPage() {
                 placeholder="Highway exit, milestone, street name, or landmark"
                 required
               />
-              <span className="text-[12px] text-[#8c95a3]">{gpsStatus}</span>
+              <span className="text-[12px] text-[var(--ink-muted)]">{gpsStatus}</span>
             </div>
 
             <Field label="Short details (optional)">
@@ -165,7 +165,7 @@ export function SOSPage() {
             </Field>
 
             <div>
-              <span className="mb-2 block text-[13px] font-medium text-[#d4dae3]">Coordinate additional support under same request (optional)</span>
+              <span className="mb-2 block text-[13px] font-medium text-[var(--ink-primary)]">Coordinate additional support under same request (optional)</span>
               <div className="flex flex-wrap gap-2">
                 {['mechanic', 'towing', 'spare_parts', 'ev_mobile_charge'].map((r) => (
                   <button
@@ -175,8 +175,8 @@ export function SOSPage() {
                     onClick={() => toggleRole(r)}
                     className={`min-h-[36px] rounded-[7px] border px-3 text-[12px] font-medium ${
                       multiRoles.includes(r)
-                        ? 'border-[#f5a524] bg-[#f5a524]/16 text-[#f5a524]'
-                        : 'border-[rgba(239,242,246,0.12)] bg-[#0f1216] text-[#b0b8c4]'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-sunken)] text-[var(--ink-secondary)]'
                     }`}
                   >
                     + {r.replace(/_/g, ' ')}
@@ -196,7 +196,7 @@ export function SOSPage() {
 
         <div className="flex flex-col gap-3 lg:col-span-5">
           <VehicleScene3D category={vehicle?.category ?? activeCategory} height={360} sosActive showNodes={false} />
-          <p className="m-0 text-[12px] text-[#8c95a3]">
+          <p className="m-0 text-[12px] text-[var(--ink-muted)]">
             Exact GPS coordinates are shared with a service provider only after acceptance and with your location consent.
           </p>
         </div>
