@@ -2,6 +2,9 @@
 
 **Understand. Predict. Connect. Recover.**
 
+- **Live site (frontend):** https://roadrescue-ai.netlify.app
+- **Status:** Frontend deployed on Netlify; Express backend (`server/`) runs locally until deployed to a Node host and connected via `VITE_API_URL`.
+
 Software-only intelligent vehicle assistance, emergency coordination, and predictive journey intelligence platform supporting **two-wheelers, cars, buses, trucks, and EVs** — without OBD-II devices or physical sensors.
 
 ## Architecture (Modular Monolith)

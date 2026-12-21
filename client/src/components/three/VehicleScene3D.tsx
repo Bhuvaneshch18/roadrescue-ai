@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Html, OrbitControls, RoundedBox } from '@react-three/drei';
-import { Pause, Play } from 'lucide-react';
+import { ChevronDown, Pause, Play } from 'lucide-react';
 import type * as THREE from 'three';
 import type { VehicleCategory } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
@@ -12,6 +12,8 @@ interface VehicleScene3DProps {
   compact?: boolean;
   sosActive?: boolean;
   showNodes?: boolean;
+  showHint?: boolean;
+  collapsibleNodes?: boolean;
   onSelectCategory?: (cat: VehicleCategory) => void;
   onNodeClick?: (subsystem: string) => void;
 }
@@ -319,11 +321,14 @@ export function VehicleScene3D({
   compact = false,
   sosActive = false,
   showNodes = true,
+  showHint = true,
+  collapsibleNodes = false,
   onSelectCategory,
   onNodeClick,
 }: VehicleScene3DProps) {
   const { motionPaused, setMotionPaused } = useAppStore();
   const [prefersReduced, setPrefersReduced] = useState(false);
+  const [nodesExpanded, setNodesExpanded] = useState(false);
 
   useEffect(() => {
     const q = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -394,9 +399,13 @@ export function VehicleScene3D({
 
         {/* Top overlay controls */}
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-          <span className="glass-depth rounded-md px-2.5 py-1 text-xs text-[#b0b8c4]">
-            Drag to orbit 3D
-          </span>
+          {showHint ? (
+            <span className="glass-depth rounded-md px-2.5 py-1 text-xs text-[#b0b8c4]">
+              Drag to orbit 3D
+            </span>
+          ) : (
+            <span />
+          )}
           <button
             type="button"
             onClick={() => setMotionPaused(!motionPaused)}
@@ -434,19 +443,53 @@ export function VehicleScene3D({
 
       {/* Keyboard-accessible subsystem inspector bar below canvas (zero overlap on 390px mobile or rotating 3D) */}
       {showNodes && !compact && onNodeClick && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Inspect vehicle subsystem">
-          <span className="text-[12px] text-[#8c95a3]">Inspect subsystem:</span>
-          {NODE_MAP[category].map((n) => (
-            <button
-              key={n.label}
-              type="button"
-              onClick={() => onNodeClick(n.sub)}
-              className="min-h-[36px] rounded-[7px] border border-[rgba(239,242,246,0.12)] bg-[#13161b] px-3 py-1 text-[12px] font-medium text-[#d2d8e0] transition-colors hover:border-[#f5a524] hover:text-[#f5a524]"
-            >
-              {n.label}
-            </button>
-          ))}
-        </div>
+        collapsibleNodes ? (
+          <div className="flex flex-col gap-2">
+            <div>
+              <button
+                type="button"
+                aria-expanded={nodesExpanded}
+                onClick={() => setNodesExpanded((v) => !v)}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[7px] px-1 text-[12px] font-medium text-[#98a2b0] transition-colors hover:text-[#eff2f6]"
+              >
+                <span>Inspect subsystems</span>
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className={`transition-transform duration-150 ${nodesExpanded ? 'rotate-180' : ''}`}
+                />
+              </button>
+            </div>
+            {nodesExpanded && (
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Inspect vehicle subsystem">
+                {NODE_MAP[category].map((n) => (
+                  <button
+                    key={n.label}
+                    type="button"
+                    onClick={() => onNodeClick(n.sub)}
+                    className="min-h-[36px] rounded-[7px] border border-[rgba(239,242,246,0.12)] bg-[#13161b] px-3 py-1 text-[12px] font-medium text-[#d2d8e0] transition-colors hover:border-[#f5a524] hover:text-[#f5a524]"
+                  >
+                    {n.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Inspect vehicle subsystem">
+            <span className="text-[12px] text-[#8c95a3]">Inspect subsystem:</span>
+            {NODE_MAP[category].map((n) => (
+              <button
+                key={n.label}
+                type="button"
+                onClick={() => onNodeClick(n.sub)}
+                className="min-h-[36px] rounded-[7px] border border-[rgba(239,242,246,0.12)] bg-[#13161b] px-3 py-1 text-[12px] font-medium text-[#d2d8e0] transition-colors hover:border-[#f5a524] hover:text-[#f5a524]"
+              >
+                {n.label}
+              </button>
+            ))}
+          </div>
+        )
       )}
     </div>
   );

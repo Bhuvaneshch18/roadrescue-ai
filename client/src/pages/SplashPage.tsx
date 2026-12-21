@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { ChevronRight, ShieldAlert } from 'lucide-react';
 import { VehicleScene3D } from '../components/three/VehicleScene3D';
-import { Button, Badge } from '../components/ui/Common';
+import { Button } from '../components/ui/Common';
 import { useAppStore } from '../store/useAppStore';
 
 export function SplashPage() {
@@ -18,49 +19,59 @@ export function SplashPage() {
           </svg>
           RoadRescue AI
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Button variant="ghost" size="sm" onClick={() => navigate('/auth')}>Sign in</Button>
-          <Button variant="sos" size="sm" onClick={() => navigate('/app/sos')}>Emergency SOS</Button>
+          <Link
+            to="/app/sos"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[9px] bg-[#d9383e] px-3 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-[#eb474d]"
+          >
+            <ShieldAlert size={14} aria-hidden="true" />
+            <span>SOS</span>
+          </Link>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:py-14">
+      <main className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:py-16">
         <motion.div
           className="flex flex-col gap-5 lg:col-span-5"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
         >
-          <div className="flex flex-wrap gap-2">
-            <Badge tone="amber">Software-only</Badge>
-            <Badge tone="ev">No OBD-II required</Badge>
-          </div>
-          <h1 className="font-display m-0 text-[42px] font-medium leading-[1.06] text-[#eff2f6] sm:text-[58px]">
-            Roadside intelligence when something feels wrong
+          <span className="text-[13px] font-medium text-[#f5a524]">
+            Understand. Predict. Connect. Recover.
+          </span>
+          <h1 className="font-display m-0 text-[42px] font-medium leading-[1.06] text-[#eff2f6] sm:text-[56px]">
+            Calm roadside help when something feels wrong
           </h1>
-          <p className="m-0 max-w-[46ch] text-[16px] leading-[1.55] text-[#b0b8c4]">
-            Understand. Predict. Connect. Recover. One calm workspace for two-wheelers, cars, buses, trucks, and EVs — combining symptom triage, route readiness, verified towing, charging discovery, and transparent quotations.
+          <p className="m-0 max-w-[42ch] text-[16px] leading-[1.55] text-[#b0b8c4]">
+            Software-only guidance for two-wheelers, cars, buses, trucks, and EVs.
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-4 pt-1">
             <Button
               variant="primary"
               size="lg"
               onClick={() => navigate(onboardingComplete ? '/app/dashboard' : '/onboarding')}
             >
-              Enter RoadRescue AI
+              {onboardingComplete ? 'Open cockpit' : 'Set up workspace'}
             </Button>
-            <Button variant="secondary" size="lg" onClick={() => navigate('/app/dashboard')}>
-              Skip to cockpit
-            </Button>
+            <Link
+              to="/app/dashboard"
+              className="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-[#d2d8e0] no-underline transition-colors hover:text-[#f5a524]"
+            >
+              Explore cockpit
+              <ChevronRight size={15} aria-hidden="true" />
+            </Link>
           </div>
         </motion.div>
 
         <div className="lg:col-span-7">
           <VehicleScene3D
             category={activeCategory}
-            height={470}
+            height={460}
+            showNodes={false}
+            showHint={false}
             onSelectCategory={setActiveCategory}
-            onNodeClick={(sub) => navigate(`/app/diagnose?category=${sub}`)}
           />
         </div>
       </main>

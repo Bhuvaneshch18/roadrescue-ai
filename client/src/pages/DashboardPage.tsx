@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, BatteryCharging, MapPin, ShieldAlert, Wrench } from 'lucide-react';
+import { ChevronRight, BatteryCharging, MapPin, Wrench } from 'lucide-react';
 import { Badge, Button, Card } from '../components/ui/Common';
 import { VehicleScene3D } from '../components/three/VehicleScene3D';
 import { OFFLINE_HELPLINES, useAppStore } from '../store/useAppStore';
@@ -28,23 +28,26 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Hero cockpit row */}
-      <section className="grid items-center gap-7 lg:grid-cols-12">
+    <div className="flex flex-col gap-10">
+      {/* Calm hero row — single prompt action, active vehicle selector link, interactive 3D */}
+      <section className="grid items-center gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={vehicle?.category === 'ev' ? 'ev' : 'amber'}>
-              {vehicle ? `${vehicle.manufacturer} ${vehicle.model}` : 'No vehicle selected'}
-            </Badge>
-            <Badge tone="safe">No OBD-II sensors</Badge>
-          </div>
+          <Link
+            to="/app/vehicles"
+            className="inline-flex w-fit items-center gap-2 text-[13px] font-medium text-[#d2d8e0] no-underline transition-colors hover:text-[#f5a524]"
+          >
+            <span
+              className="inline-block h-2 w-2 rounded-full"
+              style={{ backgroundColor: vehicle?.category === 'ev' ? '#56a2f5' : '#f5a524' }}
+              aria-hidden="true"
+            />
+            <span>{vehicle ? `${vehicle.manufacturer} ${vehicle.model}` : 'Add a vehicle'}</span>
+            <ChevronRight size={14} className="text-[#8c95a3]" aria-hidden="true" />
+          </Link>
 
           <h1 className="font-display m-0 text-[38px] font-medium leading-[1.08] text-[#eff2f6] sm:text-[48px]">
-            Roadside intelligence when something feels wrong
+            What’s happening with your vehicle?
           </h1>
-          <p className="m-0 max-w-[46ch] text-[15px] leading-[1.55] text-[#b0b8c4]">
-            Check symptoms, plan fuel or EV charging stops along your route, inspect matched providers, and track repairs transparently.
-          </p>
 
           <form
             onSubmit={handleQuickAnalyze}
@@ -63,13 +66,14 @@ export function DashboardPage() {
             </Button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Link to="/app/sos" className="inline-flex min-h-[42px] items-center gap-2 rounded-[9px] bg-[#d9383e] px-4 text-[14px] font-semibold text-white no-underline hover:bg-[#eb474d]">
-              <ShieldAlert size={16} aria-hidden="true" />
-              Trigger Emergency SOS
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+            <Link to="/app/journey" className="inline-flex min-h-[36px] items-center gap-1 font-medium text-[#d2d8e0] no-underline hover:text-[#f5a524]">
+              Plan a journey
+              <ChevronRight size={14} aria-hidden="true" />
             </Link>
-            <Link to="/app/journey" className="inline-flex min-h-[42px] items-center gap-2 rounded-[9px] border border-[rgba(239,242,246,0.14)] bg-[#1a1e24] px-4 text-[14px] font-medium text-[#eff2f6] no-underline hover:bg-[#222730]">
-              Plan journey
+            <Link to="/app/services" className="inline-flex min-h-[36px] items-center gap-1 font-medium text-[#d2d8e0] no-underline hover:text-[#24b881]">
+              Nearby services
+              <ChevronRight size={14} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -77,7 +81,9 @@ export function DashboardPage() {
         <div className="lg:col-span-7">
           <VehicleScene3D
             category={activeCategory}
-            height={420}
+            height={380}
+            showHint={false}
+            collapsibleNodes
             onSelectCategory={setActiveCategory}
             onNodeClick={(sub) => navigate(`/app/diagnose?category=${sub}`)}
           />

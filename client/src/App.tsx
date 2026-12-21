@@ -1,8 +1,47 @@
-import { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { AppShell } from './components/layout/AppShell';
 import { RouteGuard } from './components/auth/RouteGuard';
+import { supabase } from './services/supabase';
+
+function AuthCallbackBridge() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.pathname === '/auth') return;
+    const search = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const hasAuthCallback =
+      search.has('code') ||
+      search.has('error') ||
+      search.has('error_description') ||
+      search.get('type') === 'signup' ||
+      search.get('type') === 'recovery' ||
+      hash.has('access_token') ||
+      hash.has('error') ||
+      hash.has('error_description') ||
+      hash.get('type') === 'signup' ||
+      hash.get('type') === 'recovery';
+
+    if (hasAuthCallback) {
+      navigate(`/auth${location.search}${location.hash}`, { replace: true });
+    }
+  }, [location.pathname, location.search, location.hash, navigate]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        navigate('/auth?mode=update_password', { replace: true });
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [navigate]);
+
+  return null;
+}
 
 const SplashPage = lazy(() => import('./pages/SplashPage').then((m) => ({ default: m.SplashPage })));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
@@ -36,6 +75,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <AuthCallbackBridge />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<SplashPage />} />

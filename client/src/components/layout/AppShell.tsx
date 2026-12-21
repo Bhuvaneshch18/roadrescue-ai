@@ -1,6 +1,18 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Bell, Menu, ShieldAlert, Settings, X, Compass, Wrench, MapPin, FileText, LayoutGrid } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Bell,
+  ChevronDown,
+  Compass,
+  FileText,
+  LayoutGrid,
+  MapPin,
+  Menu,
+  Settings,
+  ShieldAlert,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import type { UserRole } from '../../types';
 
@@ -12,6 +24,15 @@ const DRIVER_NAV = [
   { to: '/app/requests', label: 'Requests', icon: FileText },
 ];
 
+const MORE_DRIVER_LINKS = [
+  { to: '/app/vehicles', label: 'Vehicles' },
+  { to: '/app/health', label: 'Vehicle Health' },
+  { to: '/app/charging', label: 'Fuel & EV Charging' },
+  { to: '/app/parts', label: 'Spare Parts' },
+  { to: '/app/history', label: 'Service History' },
+  { to: '/app/insurance', label: 'Insurance Assistance' },
+];
+
 const PORTAL_META: Record<UserRole, { label: string; route: string }> = {
   driver: { label: 'Driver', route: '/app/dashboard' },
   provider: { label: 'Provider', route: '/provider' },
@@ -21,9 +42,35 @@ const PORTAL_META: Record<UserRole, { label: string; route: string }> = {
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
   const navigate = useNavigate();
   const { notifications, demoMode, sessionUser, activePortal, setActivePortal } = useAppStore();
   const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  useEffect(() => {
+    setMoreOpen(false);
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, [moreOpen]);
 
   const allowedPortals: UserRole[] = sessionUser
     ? sessionUser.role === 'admin'
@@ -34,6 +81,8 @@ export function AppShell() {
           ? ['driver', 'parts_business']
           : ['driver']
     : ['driver'];
+
+  const isMoreActive = MORE_DRIVER_LINKS.some((item) => location.pathname.startsWith(item.to));
 
   const switchPortal = (role: UserRole) => {
     if (!allowedPortals.includes(role)) {
@@ -47,11 +96,11 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--ink-primary)]">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-page)] text-[var(--ink-primary)]">
       <header className="glass-depth no-print sticky top-0 z-40 border-x-0 border-t-0">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
-            <Link to="/app/dashboard" className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#eff2f6] no-underline">
+            <Link to="/app/dashboard" className="inline-flex shrink-0 items-center gap-2 text-[15px] font-semibold text-[#eff2f6] no-underline">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5a524" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
                 <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
@@ -73,6 +122,55 @@ export function AppShell() {
                   {item.label}
                 </NavLink>
               ))}
+
+              {activePortal === 'driver' && (
+                <div className="relative" ref={moreRef}>
+                  <button
+                    type="button"
+                    aria-expanded={moreOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setMoreOpen((v) => !v)}
+                    className={`inline-flex min-h-[38px] items-center gap-1 rounded-[8px] px-3 text-[14px] font-medium transition-colors ${
+                      isMoreActive || moreOpen
+                        ? 'bg-[#1a1e24] text-[#f5a524]'
+                        : 'text-[#b0b8c4] hover:bg-[#1a1e24]/60 hover:text-[#eff2f6]'
+                    }`}
+                  >
+                    <span>More</span>
+                    <ChevronDown
+                      size={15}
+                      aria-hidden="true"
+                      className={`transition-transform duration-150 ${moreOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {moreOpen && (
+                    <div
+                      role="menu"
+                      aria-label="More driver tools"
+                      className="absolute left-0 top-[calc(100%+8px)] z-50 w-52 rounded-[11px] border border-[rgba(239,242,246,0.12)] bg-[#13161b] p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.48)]"
+                    >
+                      {MORE_DRIVER_LINKS.map((item) => (
+                        <NavLink
+                          key={item.to}
+                          role="menuitem"
+                          to={item.to}
+                          onClick={() => setMoreOpen(false)}
+                          className={({ isActive }) =>
+                            `flex min-h-[38px] items-center rounded-[7px] px-3 text-[13px] font-medium no-underline transition-colors ${
+                              isActive
+                                ? 'bg-[#1a1e24] text-[#f5a524]'
+                                : 'text-[#d2d8e0] hover:bg-[#1a1e24] hover:text-[#eff2f6]'
+                            }`
+                          }
+                        >
+                          {item.label}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </nav>
           </div>
 
@@ -132,6 +230,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
+              aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] text-[#eff2f6] hover:bg-[#1a1e24] lg:hidden"
             >
@@ -142,7 +241,7 @@ export function AppShell() {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="border-t border-[rgba(239,242,246,0.08)] bg-[#0c0e11] px-4 py-3 lg:hidden">
+          <div className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[rgba(239,242,246,0.08)] bg-[#0c0e11] px-4 py-3 lg:hidden">
             <div className="flex flex-col gap-1">
               {DRIVER_NAV.map((item) => {
                 const Icon = item.icon;
@@ -162,21 +261,44 @@ export function AppShell() {
                   </NavLink>
                 );
               })}
+
+              {activePortal === 'driver' && (
+                <div className="mt-2 border-t border-[rgba(239,242,246,0.08)] pt-2">
+                  <span className="mb-1.5 block px-3 text-[12px] text-[#8c95a3]">More driver tools</span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {MORE_DRIVER_LINKS.map((item) => (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setMobileOpen(false)}
+                        className={({ isActive }) =>
+                          `inline-flex min-h-[42px] items-center rounded-[8px] px-3 text-[13px] font-medium no-underline ${
+                            isActive ? 'bg-[#1a1e24] text-[#f5a524]' : 'bg-[#13161b] text-[#d2d8e0]'
+                          }`
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-2 border-t border-[rgba(239,242,246,0.08)] pt-2">
-                <span className="mb-1 block px-3 text-[12px] text-[#8c95a3]">Portals & Utilities</span>
+                <span className="mb-1.5 block px-3 text-[12px] text-[#8c95a3]">Account</span>
                 <div className="grid grid-cols-2 gap-1.5">
                   {allowedPortals.map((r) => (
-                    <button key={r} type="button" onClick={() => switchPortal(r)} className="min-h-[40px] rounded-[8px] bg-[#13161b] text-[13px] text-[#eff2f6]">
+                    <button key={r} type="button" onClick={() => switchPortal(r)} className="min-h-[42px] rounded-[8px] bg-[#13161b] text-[13px] text-[#eff2f6]">
                       {PORTAL_META[r].label}
                     </button>
                   ))}
                   {!sessionUser && (
-                    <Link to="/auth" onClick={() => setMobileOpen(false)} className="inline-flex min-h-[40px] items-center justify-center rounded-[8px] bg-[#1a1e24] text-[13px] font-medium text-[#f5a524] no-underline">
+                    <Link to="/auth" onClick={() => setMobileOpen(false)} className="inline-flex min-h-[42px] items-center justify-center rounded-[8px] bg-[#1a1e24] text-[13px] font-medium text-[#f5a524] no-underline">
                       Sign in
                     </Link>
                   )}
                 </div>
-                <Link to="/app/settings" onClick={() => setMobileOpen(false)} className="mt-2 flex min-h-[44px] items-center gap-3 rounded-[9px] px-3 text-[14px] text-[#b0b8c4] no-underline">
+                <Link to="/app/settings" onClick={() => setMobileOpen(false)} className="mt-1.5 flex min-h-[44px] items-center gap-3 rounded-[9px] px-3 text-[14px] text-[#b0b8c4] no-underline">
                   <Settings size={17} aria-hidden="true" />
                   Profile & Settings
                 </Link>
@@ -186,38 +308,24 @@ export function AppShell() {
         )}
       </header>
 
-      {/* Honest Demo / Sandbox Status Bar */}
-      {demoMode && (
-        <div className="no-print border-b border-[rgba(245,165,36,0.18)] bg-[#13161b] px-4 py-1.5 text-center text-[12px] text-[#d2d8e0]">
-          Demo workspace active (no OBD-II hardware connected). External AI / payment keys run in labelled sandbox mode.{' '}
-          <Link to="/auth" className="font-medium text-[#f5a524] underline underline-offset-2">
-            {sessionUser ? 'Manage session' : 'Sign in with Supabase'}
-          </Link>
-        </div>
-      )}
-
-      {/* Sub-navigation quick links for Driver workspace */}
-      {activePortal === 'driver' && (
-        <div className="no-print border-b border-[rgba(239,242,246,0.06)] bg-[#0c0e11]">
-          <div className="mx-auto flex max-w-[1440px] gap-4 overflow-x-auto px-4 py-2 text-[12px] sm:px-6">
-            <Link to="/app/vehicles" className="whitespace-nowrap text-[#98a2b0] no-underline hover:text-[#eff2f6]">Vehicles</Link>
-            <Link to="/app/health" className="whitespace-nowrap text-[#98a2b0] no-underline hover:text-[#eff2f6]">Vehicle Health</Link>
-            <Link to="/app/charging" className="whitespace-nowrap text-[#98a2b0] no-underline hover:text-[#eff2f6]">Fuel & EV Charging</Link>
-            <Link to="/app/parts" className="whitespace-nowrap text-[#98a2b0] no-underline hover:text-[#eff2f6]">Spare Parts</Link>
-            <Link to="/app/history" className="whitespace-nowrap text-[#98a2b0] no-underline hover:text-[#eff2f6]">Service History</Link>
-            <Link to="/app/insurance" className="whitespace-nowrap text-[#98a2b0] no-underline hover:text-[#eff2f6]">Insurance Assistance</Link>
-          </div>
-        </div>
-      )}
-
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <Outlet />
       </main>
 
-      <footer className="no-print mt-12 border-t border-[rgba(239,242,246,0.08)] bg-[#080a0d] px-4 py-6 text-[12px] text-[#8c95a3] sm:px-6">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
-          <span>RoadRescue AI — Understand. Predict. Connect. Recover. Software-only platform (no OBD-II required).</span>
-          <span>Official emergency response (India): 112 unified, 108 ambulance, 1033 highway helpline.</span>
+      <footer className="no-print mt-12 border-t border-[rgba(239,242,246,0.08)] bg-[#080a0d] px-4 py-5 text-[12px] text-[#8c95a3] sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-3">
+          {demoMode && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-[rgba(245,165,36,0.2)] bg-[#13161b] px-3.5 py-2 text-[#d2d8e0]">
+              <span>Demo workspace active (no OBD-II hardware connected). External AI and payment keys run in labelled sandbox mode.</span>
+              <Link to="/auth" className="font-medium text-[#f5a524] underline underline-offset-2">
+                {sessionUser ? 'Manage session' : 'Sign in with Supabase'}
+              </Link>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>RoadRescue AI — Understand. Predict. Connect. Recover. Software-only platform.</span>
+            <span>Official emergency response (India): 112 unified, 108 ambulance, 1033 highway helpline.</span>
+          </div>
         </div>
       </footer>
     </div>
