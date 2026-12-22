@@ -29,7 +29,6 @@ export function SplashPage() {
           >
             {theme === 'light' ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
           </button>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/auth')}>Sign in</Button>
           <Link
             to="/app/sos"
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[9px] bg-[var(--danger)] px-3 text-[13px] font-semibold text-[var(--ink-on-danger)] no-underline transition-colors hover:bg-[var(--danger-hover)]"

@@ -1534,7 +1534,7 @@ export function RescueStoryScene3D({
       </div>
 
       <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Story steps">
-        {['Drive', 'Break down', 'Call help', 'Scooty', 'Solved'].map((short, idx) => {
+        {['Drive', 'Break down', 'Call help', 'Technician arrives', 'Solved'].map((short, idx) => {
           const active = idx === activeBeat;
           return (
             <button
