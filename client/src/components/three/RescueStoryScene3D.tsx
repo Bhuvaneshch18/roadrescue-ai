@@ -425,6 +425,27 @@ function HumanFigure({
               <planeGeometry args={[0.074, 0.14]} />
               <meshStandardMaterial color="#0f5570" emissive="#5cb8eb" emissiveIntensity={1.6} roughness={0.18} />
             </mesh>
+            {/* Floating RoadRescue AI website request card */}
+            <group position={[0.06, 0.34, 0.08]} rotation={[0.25, 0.15, 0]}>
+              <RoundedBox args={[0.42, 0.28, 0.018]} radius={0.02} smoothness={3}>
+                <meshStandardMaterial color="#0f172a" emissive="#1e293b" emissiveIntensity={0.6} roughness={0.25} />
+              </RoundedBox>
+              {/* Browser top bar */}
+              <mesh position={[0, 0.1, 0.011]}>
+                <planeGeometry args={[0.38, 0.042]} />
+                <meshStandardMaterial color="#1e293b" emissive="#38bdf8" emissiveIntensity={0.35} />
+              </mesh>
+              {/* Website SOS / Request Help button */}
+              <mesh position={[0, -0.02, 0.011]}>
+                <planeGeometry args={[0.28, 0.075]} />
+                <meshStandardMaterial color="#dc2626" emissive="#ef4444" emissiveIntensity={1.5} />
+              </mesh>
+              {/* Status bar */}
+              <mesh position={[0, -0.095, 0.011]}>
+                <planeGeometry args={[0.32, 0.026]} />
+                <meshStandardMaterial color="#10b981" emissive="#34d399" emissiveIntensity={1.2} />
+              </mesh>
+            </group>
           </group>
         )}
 
@@ -1534,7 +1555,7 @@ export function RescueStoryScene3D({
       </div>
 
       <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Story steps">
-        {['Drive', 'Break down', 'Call help', 'Technician arrives', 'Solved'].map((short, idx) => {
+        {['Drive', 'Break down', 'Request help', 'Technician arrives', 'Solved'].map((short, idx) => {
           const active = idx === activeBeat;
           return (
             <button

@@ -61,7 +61,7 @@ export function SplashPage() {
               size="lg"
               onClick={() => navigate('/auth')}
             >
-              Sign up or log in
+              Sign in
             </Button>
           </div>
         </motion.div>
