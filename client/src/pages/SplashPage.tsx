@@ -1,13 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronRight, Moon, ShieldAlert, Sun } from 'lucide-react';
-import { VehicleScene3D } from '../components/three/VehicleScene3D';
+import { RescueStoryScene3D } from '../components/three/RescueStoryScene3D';
 import { Button } from '../components/ui/Common';
 import { useAppStore } from '../store/useAppStore';
 
 export function SplashPage() {
   const navigate = useNavigate();
-  const { activeCategory, setActiveCategory, onboardingComplete, theme, toggleTheme } = useAppStore();
+  const { onboardingComplete, theme, toggleTheme } = useAppStore();
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--ink-primary)]">
@@ -75,13 +75,7 @@ export function SplashPage() {
         </motion.div>
 
         <div className="lg:col-span-7">
-          <VehicleScene3D
-            category={activeCategory}
-            height={460}
-            showNodes={false}
-            showHint={false}
-            onSelectCategory={setActiveCategory}
-          />
+          <RescueStoryScene3D height={460} />
         </div>
       </main>
     </div>
