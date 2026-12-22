@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Badge, Button, Card, DialogModal, inputCls } from '../components/ui/Common';
-import { apiFetch } from '../services/api';
+import { loadPartsLive } from '../services/liveServices';
+import { dbSavePartOrder } from '../services/dbSync';
 import { useAppStore } from '../store/useAppStore';
 import type { SparePart } from '../types';
 
@@ -15,9 +16,11 @@ export function SparePartsPage() {
   const [compareOpen, setCompareOpen] = useState(false);
 
   useEffect(() => {
-    void apiFetch<{ parts: SparePart[]; source: string }>(
-      `/api/parts?vehicle_category=${categoryFilter}&original=${originalOnly}&q=${encodeURIComponent(search)}`
-    )
+    void loadPartsLive({
+      vehicleCategory: categoryFilter,
+      originalOnly,
+      q: search,
+    })
       .then((res) => {
         setParts([...customParts, ...res.parts]);
         setSource(res.source);
@@ -39,10 +42,11 @@ export function SparePartsPage() {
       total_amount: p.price,
       order_type: orderType,
     });
+    void dbSavePartOrder(o, p.id);
     pushNotification({
       category: 'system',
       title: `Part ${orderType} ${o.order_code}`,
-      body: `${p.part_name} (₹${p.price}) placed in demo queue.`,
+      body: `${p.part_name} (₹${p.price}) recorded.`,
       link_path: '/app/parts',
     });
   };

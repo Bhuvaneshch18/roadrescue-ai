@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { PhoneCall, MapPin, ShieldAlert } from 'lucide-react';
 import { Badge, Button, Card, ErrorBanner, Field, inputCls } from '../components/ui/Common';
 import { VehicleScene3D } from '../components/three/VehicleScene3D';
+import { dbSaveServiceRequest } from '../services/dbSync';
 import { OFFLINE_HELPLINES, useAppStore } from '../store/useAppStore';
 
 const EMERGENCY_TYPES = [
@@ -73,6 +74,7 @@ export function SOSPage() {
       pickup_lng: coords?.lng ?? 77.5946,
       linked_roles: multiRoles,
     });
+    void dbSaveServiceRequest(created, vehicle?.id);
     navigate(`/app/requests/${created.id}`);
   };
 

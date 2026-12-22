@@ -9,6 +9,7 @@ import {
   getAllCatalogModels,
   type MakeEntry,
 } from '../services/vehicleCatalog';
+import { dbDeleteVehicle, dbSaveVehicle } from '../services/dbSync';
 import { useAppStore } from '../store/useAppStore';
 import type { VehicleCategory } from '../types';
 
@@ -124,10 +125,10 @@ export function VehiclesPage() {
     }
   };
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!manufacturer.trim() || !model.trim()) return;
-    addVehicle({
+    const payload = {
       category,
       manufacturer: manufacturer.trim(),
       model: model.trim(),
@@ -138,13 +139,29 @@ export function VehiclesPage() {
       mileage_km: mileage ? Number(mileage) : null,
       ev_battery_kwh: category === 'ev' || fuel === 'electric' ? Number(batteryKwh) || null : null,
       ev_connector_type: category === 'ev' || fuel === 'electric' ? connector : null,
-    });
+    };
+    try {
+      const dbCreated = await dbSaveVehicle(payload);
+      if (dbCreated) {
+        useAppStore.setState((s) => ({
+          vehicles: [dbCreated, ...s.vehicles.filter((x) => x.id !== dbCreated.id)],
+          selectedVehicleId: dbCreated.id,
+          activeCategory: dbCreated.category,
+        }));
+        setSavedNotice('Vehicle saved to your Supabase account and selected as active.');
+      } else {
+        addVehicle(payload);
+        setSavedNotice('Vehicle saved locally. Sign in to sync across devices.');
+      }
+    } catch (err) {
+      setSavedNotice(err instanceof Error ? err.message : 'Could not save vehicle.');
+      return;
+    }
     setManufacturer('');
     setSelectedMakeId(undefined);
     setModel('');
     setReg('');
     setMileage('');
-    setSavedNotice('Vehicle saved and selected as active.');
     setTimeout(() => setSavedNotice(null), 3500);
   };
 
@@ -314,7 +331,10 @@ export function VehiclesPage() {
                       </Button>
                       <button
                         type="button"
-                        onClick={() => deleteVehicle(v.id)}
+                        onClick={() => {
+                          deleteVehicle(v.id);
+                          void dbDeleteVehicle(v.id);
+                        }}
                         aria-label={`Remove ${v.manufacturer} ${v.model}`}
                         className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-ink)]"
                       >

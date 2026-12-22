@@ -102,6 +102,15 @@ interface AppState {
   setMatchWeights: (w: AppState['matchWeights']) => void;
   providerAvailable: boolean;
   setProviderAvailable: (v: boolean) => void;
+  hydrateUserData: (payload: {
+    vehicles: Vehicle[];
+    healthRecords: HealthRecord[];
+    reminders: MaintenanceReminder[];
+    insurancePolicies: InsurancePolicy[];
+    emergencyContacts: EmergencyContact[];
+    savedAddresses: Array<{ id: string; label: string; address: string }>;
+    diagnoses: DiagnosisReport[];
+  }) => void;
 }
 
 const uid = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
@@ -319,6 +328,18 @@ export const useAppStore = create<AppState>()(
       setMatchWeights: (matchWeights) => set({ matchWeights }),
       providerAvailable: true,
       setProviderAvailable: (providerAvailable) => set({ providerAvailable }),
+      hydrateUserData: (payload) =>
+        set((s) => ({
+          vehicles: payload.vehicles.length ? payload.vehicles : s.vehicles,
+          selectedVehicleId: payload.vehicles[0]?.id ?? s.selectedVehicleId,
+          activeCategory: payload.vehicles[0]?.category ?? s.activeCategory,
+          healthRecords: payload.healthRecords.length ? payload.healthRecords : s.healthRecords,
+          reminders: payload.reminders.length ? payload.reminders : s.reminders,
+          insurancePolicies: payload.insurancePolicies.length ? payload.insurancePolicies : s.insurancePolicies,
+          emergencyContacts: payload.emergencyContacts.length ? payload.emergencyContacts : s.emergencyContacts,
+          savedAddresses: payload.savedAddresses.length ? payload.savedAddresses : s.savedAddresses,
+          diagnoses: payload.diagnoses.length ? payload.diagnoses : s.diagnoses,
+        })),
     }),
     {
       name: 'roadrescue-ai-state-v1',

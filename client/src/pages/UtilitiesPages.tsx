@@ -3,6 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CheckCheck, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, Field, inputCls } from '../components/ui/Common';
 import { supabase } from '../services/supabase';
+import {
+  dbDeleteEmergencyContact,
+  dbRequestAccountDeletion,
+  dbSaveAddress,
+  dbSaveEmergencyContact,
+  dbSaveInsurance,
+} from '../services/dbSync';
 import { useAppStore } from '../store/useAppStore';
 
 export function NotificationsPage() {
@@ -47,17 +54,23 @@ export function InsurancePage() {
   const [policyNo, setPolicyNo] = useState('');
   const [validUntil, setValidUntil] = useState('2027-12-31');
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!insurer.trim() || !policyNo.trim()) return;
-    addInsurance({
+    const payload = {
       vehicle_id: selectedVehicleId || vehicles[0]?.id || '',
       insurer_name: insurer.trim(),
       policy_number: policyNo.trim(),
       coverage_type: 'Comprehensive',
       valid_from: new Date().toISOString().slice(0, 10),
       valid_until: validUntil,
-    });
+    };
+    const dbSaved = await dbSaveInsurance(payload).catch(() => null);
+    if (dbSaved) {
+      useAppStore.setState((s) => ({ insurancePolicies: [dbSaved, ...s.insurancePolicies] }));
+    } else {
+      addInsurance(payload);
+    }
     setInsurer('');
     setPolicyNo('');
   };
@@ -151,7 +164,15 @@ export function SettingsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <h2 className="m-0 text-[16px] font-semibold">Emergency contacts</h2>
-          <form onSubmit={(e) => { e.preventDefault(); if (!cName || !cPhone) return; addEmergencyContact({ name: cName, phone: cPhone, relationship: 'Contact' }); setCName(''); setCPhone(''); }} className="grid gap-2 sm:grid-cols-3">
+          <form onSubmit={async (e) => {
+            e.preventDefault();
+            if (!cName || !cPhone) return;
+            const payload = { name: cName, phone: cPhone, relationship: 'Contact' };
+            const saved = await dbSaveEmergencyContact(payload).catch(() => null);
+            if (saved) useAppStore.setState((s) => ({ emergencyContacts: [...s.emergencyContacts, saved] }));
+            else addEmergencyContact(payload);
+            setCName(''); setCPhone('');
+          }} className="grid gap-2 sm:grid-cols-3">
             <input className={inputCls} value={cName} onChange={(e) => setCName(e.target.value)} placeholder="Name" required />
             <input className={inputCls} value={cPhone} onChange={(e) => setCPhone(e.target.value)} placeholder="+91-..." required />
             <Button type="submit" variant="secondary">Add contact</Button>
@@ -159,14 +180,21 @@ export function SettingsPage() {
           {emergencyContacts.map((c) => (
             <div key={c.id} className="surface-raised flex items-center justify-between p-3 text-[13px]">
               <span><strong>{c.name}</strong> — {c.phone}</span>
-              <button type="button" onClick={() => removeEmergencyContact(c.id)} aria-label={`Delete ${c.name}`} className="text-[var(--ink-muted)] hover:text-[var(--danger-ink)]"><Trash2 size={15} /></button>
+              <button type="button" onClick={() => { removeEmergencyContact(c.id); void dbDeleteEmergencyContact(c.id); }} aria-label={`Delete ${c.name}`} className="text-[var(--ink-muted)] hover:text-[var(--danger-ink)]"><Trash2 size={15} /></button>
             </div>
           ))}
         </Card>
 
         <Card className="flex flex-col gap-3">
           <h2 className="m-0 text-[16px] font-semibold">Saved addresses</h2>
-          <form onSubmit={(e) => { e.preventDefault(); if (!aLabel || !aText) return; addSavedAddress({ label: aLabel, address: aText }); setALabel(''); setAText(''); }} className="grid gap-2 sm:grid-cols-3">
+          <form onSubmit={async (e) => {
+            e.preventDefault();
+            if (!aLabel || !aText) return;
+            const saved = await dbSaveAddress({ label: aLabel, address: aText }).catch(() => null);
+            if (saved) useAppStore.setState((s) => ({ savedAddresses: [...s.savedAddresses, saved] }));
+            else addSavedAddress({ label: aLabel, address: aText });
+            setALabel(''); setAText('');
+          }} className="grid gap-2 sm:grid-cols-3">
             <input className={inputCls} value={aLabel} onChange={(e) => setALabel(e.target.value)} placeholder="Label (Work)" required />
             <input className={inputCls} value={aText} onChange={(e) => setAText(e.target.value)} placeholder="Address" required />
             <Button type="submit" variant="secondary">Save</Button>
@@ -198,12 +226,9 @@ export function SettingsPage() {
               </Button>
             </div>
           </Field>
-          <Field label="Language">
+          <Field label="Language" hint="Additional regional translations are not yet bundled.">
             <select className={inputCls} value={preferredLanguage} onChange={(e) => setPreferredLanguage(e.target.value)}>
               <option value="en">English</option>
-              <option value="hi">Hindi (UI scaffold ready)</option>
-              <option value="kn">Kannada (UI scaffold ready)</option>
-              <option value="te">Telugu (UI scaffold ready)</option>
             </select>
           </Field>
           <p className="m-0 text-[12px] text-[var(--ink-muted)]">Location privacy: unaccepted providers only see your coarse area; full pickup address reveals after acceptance.</p>
@@ -215,15 +240,22 @@ export function SettingsPage() {
             <Button variant="secondary" onClick={logout}>{sessionUser ? 'Log out' : 'Sign in with Supabase'}</Button>
             <Button
               variant="ghost"
-              onClick={() => {
+              onClick={async () => {
+                const persisted = await dbRequestAccountDeletion();
                 setDeleteRequested(true);
-                pushNotification({ category: 'system', title: 'Account deletion request logged', body: 'In live mode this triggers admin review under retention policy.' });
+                pushNotification({
+                  category: 'system',
+                  title: 'Account deletion request logged',
+                  body: persisted
+                    ? 'Recorded on your Supabase profile for admin review under retention policy.'
+                    : 'Recorded locally in this session (sign in to submit server-side).',
+                });
               }}
             >
               Request account deletion
             </Button>
           </div>
-          {deleteRequested && <span className="text-[12px] text-[var(--accent-ink)]">Deletion request recorded in demo session.</span>}
+          {deleteRequested && <span className="text-[12px] text-[var(--accent-ink)]">Deletion request recorded.</span>}
         </Card>
       </div>
     </div>

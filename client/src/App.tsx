@@ -4,7 +4,42 @@ import { MotionConfig } from 'framer-motion';
 import { AppShell } from './components/layout/AppShell';
 import { RouteGuard } from './components/auth/RouteGuard';
 import { supabase } from './services/supabase';
+import { dbFetchAllUserRecords } from './services/dbSync';
 import { useAppStore } from './store/useAppStore';
+import type { UserRole } from './types';
+
+function SessionHydrator() {
+  const { setSessionUser, setActivePortal, hydrateUserData } = useAppStore();
+  useEffect(() => {
+    if (!supabase) return;
+    let cancelled = false;
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (cancelled || !data.user || !supabase) return;
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', data.user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      const r = profile?.role;
+      const role: UserRole =
+        r === 'admin' || r === 'provider' || r === 'parts_business' ? r : 'driver';
+      setSessionUser({
+        id: data.user.id,
+        email: data.user.email ?? '',
+        fullName: profile?.full_name || data.user.email || 'User',
+        role,
+      });
+      setActivePortal(role);
+      const records = await dbFetchAllUserRecords().catch(() => null);
+      if (!cancelled && records) hydrateUserData(records);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [setSessionUser, setActivePortal, hydrateUserData]);
+  return null;
+}
 
 function ThemeSync() {
   const theme = useAppStore((s) => s.theme);
@@ -88,6 +123,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ThemeSync />
+      <SessionHydrator />
       <BrowserRouter>
         <AuthCallbackBridge />
         <Suspense fallback={<PageLoader />}>

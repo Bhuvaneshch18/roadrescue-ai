@@ -5,6 +5,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { Button, Card, ErrorBanner, Field, inputCls } from '../ui/Common';
 import { isSafeInternalPath } from './RouteGuard';
 import { supabase, isSupabaseConfigured } from '../../services/supabase';
+import { dbFetchAllUserRecords } from '../../services/dbSync';
 import { useAppStore } from '../../store/useAppStore';
 import type { UserRole } from '../../types';
 
@@ -166,7 +167,7 @@ export function AuthCard({
   const isCallbackFlowRef = useRef(false);
   const redirectTimerRef = useRef<number | null>(null);
   const navigate = useNavigate();
-  const { setSessionUser, setActivePortal, setDemoMode } = useAppStore();
+  const { setSessionUser, setActivePortal, setDemoMode, hydrateUserData } = useAppStore();
 
   useEffect(() => {
     return () => {
@@ -202,6 +203,13 @@ export function AuthCard({
         role: resolvedRole,
       });
       setActivePortal(resolvedRole);
+      void dbFetchAllUserRecords()
+        .then((records) => {
+          if (records) hydrateUserData(records);
+        })
+        .catch(() => {
+          // Keep current session even if optional hydration fails
+        });
       const fallback =
         resolvedRole === 'provider'
           ? '/provider'

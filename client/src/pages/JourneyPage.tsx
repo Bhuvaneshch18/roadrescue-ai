@@ -1,81 +1,85 @@
 import React, { useState } from 'react';
 import { Badge, Button, Card, ErrorBanner, Field, inputCls } from '../components/ui/Common';
 import { ServiceMap, type MapMarkerItem } from '../components/maps/ServiceMap';
-import { apiFetch } from '../services/api';
+import { planJourneyLive, type LiveJourneyResult } from '../services/liveServices';
 import { useAppStore } from '../store/useAppStore';
-import type { PoiItem } from '../types';
 
-const CITY_COORDS: Record<string, [number, number]> = {
-  'Bengaluru (Hebbal)': [13.0358, 77.5970],
-  'Bengaluru (MG Road)': [12.9756, 77.6066],
-  'Mysuru': [12.2958, 76.6394],
-  'Hosur': [12.7409, 77.8253],
-  'Tumakuru': [13.3379, 77.1173],
-  'Chennai': [13.0827, 80.2707],
-  'Hyderabad': [17.3850, 78.4867],
-};
-
-interface JourneyPreview {
-  route: { distanceKm: number; estimatedDurationMin: number; geometry: Array<[number, number]>; dataSource: 'osrm_live' | 'demo_estimate' };
-  weather: { temperatureC: number | null; precipitationMm: number | null; windSpeedKmh: number | null; condition: string; source: string };
-  suggested_stops: PoiItem[];
-  assessment: {
-    readiness_status: 'ready' | 'caution' | 'action_recommended';
-    risk_factors: Array<{ category: string; level: 'low' | 'moderate' | 'high'; reason: string }>;
-    preventive_actions: string[];
-    alternatives: string[];
-  };
-}
+const SUGGESTED_PLACES = [
+  'Bengaluru, Karnataka',
+  'Mysuru, Karnataka',
+  'Hyderabad, Telangana',
+  'Chennai, Tamil Nadu',
+  'Hosur, Tamil Nadu',
+  'Tumakuru, Karnataka',
+  'Mumbai, Maharashtra',
+  'Pune, Maharashtra',
+  'New Delhi, India',
+];
 
 export function JourneyPage({ chargingFocus = false }: { chargingFocus?: boolean }) {
   const { vehicles, selectedVehicleId } = useAppStore();
   const vehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? vehicles[0];
 
-  const [origin, setOrigin] = useState('Bengaluru (MG Road)');
-  const [dest, setDest] = useState('Mysuru');
+  const [origin, setOrigin] = useState('Bengaluru, Karnataka');
+  const [dest, setDest] = useState('Mysuru, Karnataka');
   const [travelDate, setTravelDate] = useState(new Date().toISOString().slice(0, 10));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<JourneyPreview | null>(null);
+  const [result, setResult] = useState<LiveJourneyResult | null>(null);
 
   const plan = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const o = CITY_COORDS[origin] ?? CITY_COORDS['Bengaluru (MG Road)']!;
-    const d = CITY_COORDS[dest] ?? CITY_COORDS['Mysuru']!;
+    if (!origin.trim() || !dest.trim()) {
+      setError('Enter both a starting point and a destination.');
+      return;
+    }
     setLoading(true);
     try {
-      const data = await apiFetch<JourneyPreview>('/api/journeys/preview', {
-        method: 'POST',
-        body: JSON.stringify({
-          vehicle_category: chargingFocus ? 'ev' : (vehicle?.category ?? 'ev'),
-          ev_battery_kwh: vehicle?.ev_battery_kwh ?? 45,
-          mileage_km: vehicle?.mileage_km ?? null,
-          origin_name: origin,
-          origin_lat: o[0],
-          origin_lng: o[1],
-          destination_name: dest,
-          destination_lat: d[0],
-          destination_lng: d[1],
-          travel_date: travelDate,
-        }),
+      const data = await planJourneyLive({
+        originQuery: origin.trim(),
+        destQuery: dest.trim(),
+        vehicleCategory: chargingFocus ? 'ev' : (vehicle?.category ?? 'ev'),
+        evBatteryKwh: vehicle?.ev_battery_kwh ?? 45,
+        mileageKm: vehicle?.mileage_km ?? null,
+        chargingFocus,
       });
       setResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to compute route. Start Express server on port 4000.');
+      setError(err instanceof Error ? err.message : 'Unable to calculate route right now.');
     } finally {
       setLoading(false);
     }
   };
 
-  const markers: MapMarkerItem[] = (result?.suggested_stops ?? []).map((p) => ({
-    id: p.id,
-    lat: p.lat,
-    lng: p.lng,
-    title: p.name,
-    subtitle: p.ev_connectors?.length ? `${p.ev_connectors.join(', ')} (${p.charging_speed_kw ?? '?'} kW)` : p.facilities.join(', '),
-    kind: p.category === 'ev_charging' ? 'ev_charging' : 'fuel',
-  }));
+  const markers: MapMarkerItem[] = [
+    ...(result
+      ? [
+          {
+            id: 'origin-pin',
+            lat: result.origin.lat,
+            lng: result.origin.lng,
+            title: `Start: ${result.origin.name}`,
+            kind: 'pickup' as const,
+          },
+          {
+            id: 'dest-pin',
+            lat: result.destination.lat,
+            lng: result.destination.lng,
+            title: `Destination: ${result.destination.name}`,
+            kind: 'provider' as const,
+          },
+        ]
+      : []),
+    ...(result?.suggested_stops ?? []).map((p) => ({
+      id: p.id,
+      lat: p.lat,
+      lng: p.lng,
+      title: p.name,
+      subtitle: p.ev_connectors?.length ? `${p.ev_connectors.join(', ')} (${p.charging_speed_kw ?? '?'} kW)` : p.facilities.join(', '),
+      kind: (p.category === 'ev_charging' ? 'ev_charging' : 'fuel') as MapMarkerItem['kind'],
+    })),
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -84,21 +88,31 @@ export function JourneyPage({ chargingFocus = false }: { chargingFocus?: boolean
           {chargingFocus ? 'Fuel & EV Charging Stops' : 'Smart Journey Planner & Readiness'}
         </h1>
         <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
-          Uses OSRM routing and Open-Meteo weather when reachable. Qualitative risk reasons only — no invented mechanical failure probabilities.
+          Enter any real city, town, or address for live OpenStreetMap geocoding, OSRM highway routing, Open-Meteo weather, and Supabase directory stops.
         </p>
       </div>
 
       <Card>
         <form onSubmit={plan} className="grid gap-4 sm:grid-cols-4 sm:items-end">
           <Field label="Starting point">
-            <select className={inputCls} value={origin} onChange={(e) => setOrigin(e.target.value)}>
-              {Object.keys(CITY_COORDS).map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <input
+              list="rr-place-suggestions"
+              className={inputCls}
+              value={origin}
+              onChange={(e) => setOrigin(e.target.value)}
+              placeholder="Any city or address"
+              required
+            />
           </Field>
           <Field label="Destination">
-            <select className={inputCls} value={dest} onChange={(e) => setDest(e.target.value)}>
-              {Object.keys(CITY_COORDS).map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <input
+              list="rr-place-suggestions"
+              className={inputCls}
+              value={dest}
+              onChange={(e) => setDest(e.target.value)}
+              placeholder="Any city or address"
+              required
+            />
           </Field>
           <Field label="Travel date">
             <input className={inputCls} type="date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)} />
@@ -107,14 +121,19 @@ export function JourneyPage({ chargingFocus = false }: { chargingFocus?: boolean
             {loading ? 'Planning…' : 'Assess journey'}
           </Button>
         </form>
+        <datalist id="rr-place-suggestions">
+          {SUGGESTED_PLACES.map((p) => (
+            <option key={p} value={p} />
+          ))}
+        </datalist>
         {error && <div className="mt-4"><ErrorBanner title="Planner error" message={error} /></div>}
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <ServiceMap
-            center={[12.9716, 77.5946]}
-            zoom={9}
+            center={result ? [result.origin.lat, result.origin.lng] : [12.9716, 77.5946]}
+            zoom={result ? 8 : 6}
             route={result?.route.geometry ?? []}
             markers={markers}
             height={440}
@@ -126,7 +145,7 @@ export function JourneyPage({ chargingFocus = false }: { chargingFocus?: boolean
             <Card>
               <h2 className="m-0 text-[16px] font-semibold">Run a corridor assessment</h2>
               <p className="m-0 mt-1 text-[14px] text-[var(--ink-secondary)]">
-                Select origin, destination, and travel date above to compute route distance, travel time, weather alerts, and fuel / EV charging coverage gaps.
+                Enter any starting point and destination above to fetch real driving distance, travel time, live weather conditions, and fuel / EV charging stops.
               </p>
             </Card>
           ) : (
@@ -136,7 +155,7 @@ export function JourneyPage({ chargingFocus = false }: { chargingFocus?: boolean
                   <Badge tone={result.assessment.readiness_status === 'ready' ? 'safe' : result.assessment.readiness_status === 'caution' ? 'amber' : 'sos'}>
                     Readiness: {result.assessment.readiness_status.replace(/_/g, ' ')}
                   </Badge>
-                  <Badge tone="neutral">{result.route.dataSource === 'osrm_live' ? 'OSRM Live Route' : 'Fallback Estimate'}</Badge>
+                  <Badge tone="neutral">{result.route.dataSource === 'osrm_live' ? 'OSRM Live Route' : 'Road Estimate'}</Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div className="surface-raised p-3">
@@ -151,6 +170,7 @@ export function JourneyPage({ chargingFocus = false }: { chargingFocus?: boolean
                 <div className="text-[13px] text-[var(--ink-secondary)]">
                   Weather: <strong>{result.weather.condition}</strong>
                   {result.weather.temperatureC !== null ? ` (${result.weather.temperatureC}°C)` : ''}
+                  {result.weather.source === 'open_meteo_live' && ' (Open-Meteo live)'}
                 </div>
               </Card>
 
@@ -178,7 +198,7 @@ export function JourneyPage({ chargingFocus = false }: { chargingFocus?: boolean
 
       {result && result.suggested_stops.length > 0 && (
         <Card>
-          <h2 className="m-0 mb-3 text-[16px] font-semibold">Directory stops (static open-data / demo seeds — live stall occupancy unverified)</h2>
+          <h2 className="m-0 mb-3 text-[16px] font-semibold">Directory stops from Supabase (live stall occupancy unverified)</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {result.suggested_stops.map((s) => (
               <div key={s.id} className="surface-raised flex flex-col gap-1 p-3.5">

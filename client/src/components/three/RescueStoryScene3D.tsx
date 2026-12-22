@@ -1,11 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, RoundedBox } from '@react-three/drei';
-import { ChevronRight, Pause, Play } from 'lucide-react';
+import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox } from '@react-three/drei';
+import { ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 import * as THREE from 'three';
 import { useAppStore } from '../../store/useAppStore';
 
 const TOTAL_DURATION = 12.8;
+
+const BEATS = [
+  { id: 0, start: 0.0, end: 2.3, label: 'Driving on highway' },
+  { id: 1, start: 2.3, end: 4.3, label: 'Car breaks down' },
+  { id: 2, start: 4.3, end: 6.4, label: 'Requesting help on RoadRescue AI' },
+  { id: 3, start: 6.4, end: 8.9, label: 'Mechanic arriving on scooty' },
+  { id: 4, start: 8.9, end: TOTAL_DURATION, label: 'Repaired and back on the road' },
+] as const;
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (t: number) => {
@@ -489,13 +497,19 @@ function ResponsiveCamera() {
 function RealisticRescueWorld({
   isDark,
   paused,
+  loop,
   timeRef,
+  onBeatChange,
+  progressFillRef,
   onComplete,
 }: {
   isDark: boolean;
   paused: boolean;
+  loop: boolean;
   timeRef: React.MutableRefObject<number>;
-  onComplete: () => void;
+  onBeatChange?: (beat: number) => void;
+  progressFillRef?: React.RefObject<HTMLDivElement>;
+  onComplete?: () => void;
 }) {
   const carGroupRef = useRef<THREE.Group>(null);
   const hoodRef = useRef<THREE.Group>(null);
@@ -519,6 +533,7 @@ function RealisticRescueWorld({
   const roadStripRef = useRef<THREE.Group>(null);
   const sceneryStripRef = useRef<THREE.Group>(null);
   const finishedRef = useRef(false);
+  const lastBeatRef = useRef(-1);
 
   const carBodyGeo = useMemo(() => buildCarBodyGeometry(), []);
   const windowGeo = useMemo(() => buildWindowShape(), []);
@@ -620,15 +635,31 @@ function RealisticRescueWorld({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    if (!paused && !finishedRef.current) {
-      timeRef.current += dt;
-      if (timeRef.current >= TOTAL_DURATION) {
-        timeRef.current = TOTAL_DURATION;
-        finishedRef.current = true;
-        onComplete();
+    if (!paused) {
+      if (loop) {
+        timeRef.current = (timeRef.current + dt) % TOTAL_DURATION;
+      } else if (!finishedRef.current) {
+        timeRef.current += dt;
+        if (timeRef.current >= TOTAL_DURATION) {
+          timeRef.current = TOTAL_DURATION;
+          finishedRef.current = true;
+          onComplete?.();
+        }
       }
     }
     const t = timeRef.current;
+
+    if (onBeatChange) {
+      const idx = BEATS.findIndex((b) => t >= b.start && t < b.end);
+      const activeBeat = idx === -1 ? BEATS.length - 1 : idx;
+      if (activeBeat !== lastBeatRef.current) {
+        lastBeatRef.current = activeBeat;
+        onBeatChange(activeBeat);
+      }
+    }
+    if (progressFillRef?.current) {
+      progressFillRef.current.style.width = `${(t / TOTAL_DURATION) * 100}%`;
+    }
 
     // 1. Road scroll speed
     let roadSpeed = 0;
@@ -1304,12 +1335,23 @@ function RealisticRescueWorld({
         far={3.5}
         color={isDark ? '#000000' : '#253140'}
       />
+      {loop && (
+        <OrbitControls
+          enablePan={false}
+          enableZoom={false}
+          minPolarAngle={Math.PI / 5}
+          maxPolarAngle={Math.PI / 2.2}
+          enableDamping
+          dampingFactor={0.08}
+          target={[0.25, 0.55, 0.2]}
+        />
+      )}
     </>
   );
 }
 
 export function RescueStoryScene3D({
-  mode = 'intro',
+  mode = 'embedded',
   height = 460,
   onComplete,
 }: {
@@ -1320,16 +1362,22 @@ export function RescueStoryScene3D({
   const { theme, motionPaused, setMotionPaused } = useAppStore();
   const isDark = theme === 'dark';
   const [prefersReduced, setPrefersReduced] = useState(false);
+  const [activeBeat, setActiveBeat] = useState(0);
   const timeRef = useRef(0);
+  const progressFillRef = useRef<HTMLDivElement>(null);
   const completedOnceRef = useRef(false);
 
   useEffect(() => {
     const q = window.matchMedia('(prefers-reduced-motion: reduce)');
     setPrefersReduced(q.matches);
+    if (q.matches && mode === 'embedded') {
+      timeRef.current = 9.3;
+      setActiveBeat(4);
+    }
     const onChange = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
     q.addEventListener('change', onChange);
     return () => q.removeEventListener('change', onChange);
-  }, []);
+  }, [mode]);
 
   const handleComplete = () => {
     if (completedOnceRef.current) return;
@@ -1337,70 +1385,173 @@ export function RescueStoryScene3D({
     onComplete?.();
   };
 
+  const jumpToBeat = (idx: number) => {
+    const beat = BEATS[idx];
+    if (!beat) return;
+    timeRef.current = beat.start + (idx === 4 ? 0.35 : 0.15);
+    setActiveBeat(idx);
+    if (progressFillRef.current) {
+      progressFillRef.current.style.width = `${(timeRef.current / TOTAL_DURATION) * 100}%`;
+    }
+  };
+
+  const replay = () => {
+    timeRef.current = 0;
+    setActiveBeat(0);
+    setMotionPaused(false);
+  };
+
   const paused = motionPaused || prefersReduced;
 
   const fallback = (
-    <div className="flex h-full w-full items-center justify-center bg-[var(--scene-bg)]">
-      <button
-        type="button"
-        onClick={handleComplete}
-        className="rounded-[9px] bg-[var(--accent)] px-5 py-2.5 text-[14px] font-medium text-[var(--ink-on-accent)]"
-      >
-        Continue
-      </button>
+    <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-[14px] bg-[var(--bg-card)] p-6 text-center text-sm text-[var(--ink-secondary)]">
+      <div className="font-display text-xl text-[var(--ink-primary)]">3D Preview Unavailable</div>
+      <p className="max-w-xs text-xs text-[var(--ink-muted)]">
+        WebGL is unavailable on this device. All RoadRescue AI diagnosis, dispatch, and SOS tools remain active.
+      </p>
+      {onComplete && (
+        <button
+          type="button"
+          onClick={handleComplete}
+          className="mt-2 rounded-[9px] bg-[var(--accent)] px-5 py-2 text-[13px] font-medium text-[var(--ink-on-accent)]"
+        >
+          Continue
+        </button>
+      )}
     </div>
   );
 
-  return (
-    <div
-      className={
-        mode === 'intro'
-          ? 'fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-[var(--scene-bg)]'
-          : 'relative overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--scene-bg)]'
-      }
-      style={mode === 'embedded' ? { height, minHeight: 320 } : undefined}
-    >
-      <CanvasErrorBoundary fallback={fallback}>
-        <Canvas
-          shadows="percentage"
-          dpr={[1, 2]}
-          gl={{
-            antialias: true,
-            toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: isDark ? 1.05 : 1.02,
-          }}
-          camera={{ position: [0.5, 2.75, 8.7], fov: 34, near: 0.1, far: 80 }}
-          aria-label="Opening 3D animation showing a car breaking down, calling RoadRescue AI, and a mechanic arriving on a scooty to repair it"
-        >
-          <RealisticRescueWorld
-            isDark={isDark}
-            paused={paused}
-            timeRef={timeRef}
-            onComplete={handleComplete}
-          />
-        </Canvas>
-      </CanvasErrorBoundary>
+  if (mode === 'intro') {
+    return (
+      <div className="fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-[var(--scene-bg)]">
+        <CanvasErrorBoundary fallback={fallback}>
+          <Canvas
+            shadows="percentage"
+            dpr={[1, 2]}
+            gl={{
+              antialias: true,
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: isDark ? 1.05 : 1.02,
+            }}
+            camera={{ position: [0.5, 2.75, 8.7], fov: 34, near: 0.1, far: 80 }}
+            aria-label="Opening 3D animation showing a car breaking down, calling RoadRescue AI, and a mechanic arriving on a scooty to repair it"
+          >
+            <RealisticRescueWorld
+              isDark={isDark}
+              paused={paused}
+              loop={false}
+              timeRef={timeRef}
+              onComplete={handleComplete}
+            />
+          </Canvas>
+        </CanvasErrorBoundary>
 
-      {/* Whisper-quiet icon-only controls — zero visible words, zero description, zero clutter */}
-      <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setMotionPaused(!motionPaused)}
-          aria-label={paused ? 'Play opening animation' : 'Pause opening animation'}
-          className="glass-depth inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink-primary)] opacity-55 transition-opacity hover:opacity-100"
-        >
-          {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-        </button>
-        {onComplete && (
+        <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2">
           <button
             type="button"
-            onClick={handleComplete}
-            aria-label="Skip opening animation"
+            onClick={() => setMotionPaused(!motionPaused)}
+            aria-label={paused ? 'Play opening animation' : 'Pause opening animation'}
             className="glass-depth inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink-primary)] opacity-55 transition-opacity hover:opacity-100"
           >
-            <ChevronRight size={18} aria-hidden="true" />
+            {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
           </button>
-        )}
+          {onComplete && (
+            <button
+              type="button"
+              onClick={handleComplete}
+              aria-label="Skip opening animation"
+              className="glass-depth inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink-primary)] opacity-55 transition-opacity hover:opacity-100"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div
+        className="relative overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--scene-bg)]"
+        style={{ height, minHeight: 320 }}
+      >
+        <CanvasErrorBoundary fallback={fallback}>
+          <Canvas
+            shadows="percentage"
+            dpr={[1, 2]}
+            gl={{
+              antialias: true,
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: isDark ? 1.05 : 1.02,
+            }}
+            camera={{ position: [0.5, 2.75, 8.7], fov: 34, near: 0.1, far: 80 }}
+            aria-label="Interactive 3D story: a car breaks down on the road, owner calls RoadRescue AI, mechanic arrives on a scooty and completes the repair"
+          >
+            <RealisticRescueWorld
+              isDark={isDark}
+              paused={paused}
+              loop
+              timeRef={timeRef}
+              onBeatChange={setActiveBeat}
+              progressFillRef={progressFillRef}
+            />
+          </Canvas>
+        </CanvasErrorBoundary>
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+          <div className="glass-depth rounded-[8px] px-3 py-1.5 text-[12px] font-medium text-[var(--ink-primary)]">
+            {BEATS[activeBeat]?.label}
+          </div>
+          <div className="pointer-events-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={replay}
+              aria-label="Replay 3D story"
+              title="Replay"
+              className="glass-depth inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)]"
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMotionPaused(!motionPaused)}
+              className="glass-depth inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)]"
+            >
+              {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+              <span>{paused ? 'Play' : 'Pause'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-[var(--border-subtle)]">
+          <div
+            ref={progressFillRef}
+            className="h-full bg-[var(--accent)]"
+            style={{ width: '0%' }}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Story steps">
+        {['Drive', 'Break down', 'Call help', 'Scooty', 'Solved'].map((short, idx) => {
+          const active = idx === activeBeat;
+          return (
+            <button
+              key={short}
+              type="button"
+              aria-pressed={active}
+              onClick={() => jumpToBeat(idx)}
+              className={`min-h-[34px] rounded-[7px] border px-1.5 text-[12px] font-medium transition-colors ${
+                active
+                  ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              {short}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { SquareCheck, Printer, ShieldAlert } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Field, inputCls } from '../components/ui/Common';
 import { ServiceMap } from '../components/maps/ServiceMap';
+import { dbSaveReview, dbSaveServiceRequest } from '../services/dbSync';
 import { useAppStore } from '../store/useAppStore';
 import type { LocalServiceRequest } from '../types';
 
@@ -33,6 +34,7 @@ export function RequestsListPage({ historyOnly = false }: { historyOnly?: boolea
     });
     setAddress('');
     setDesc('');
+    void dbSaveServiceRequest(req, vehicle?.id);
     navigate(`/app/requests/${req.id}`);
   };
 
@@ -267,7 +269,10 @@ export function RequestDetailPage() {
                     <select className={inputCls} value={rating} onChange={(e) => setRating(Number(e.target.value))}>
                       {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} / 5 stars</option>)}
                     </select>
-                    <Button variant="primary" size="sm" onClick={() => setReviewSent(true)}>Submit review</Button>
+                    <Button variant="primary" size="sm" onClick={() => {
+                      setReviewSent(true);
+                      void dbSaveReview({ requestId: req.id, providerId: req.provider_id, rating });
+                    }}>Submit review</Button>
                   </div>
                 </div>
               ) : (

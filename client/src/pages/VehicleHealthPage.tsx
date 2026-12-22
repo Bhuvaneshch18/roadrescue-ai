@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SquareCheck, Circle } from 'lucide-react';
 import { Badge, Button, Card, Field, inputCls } from '../components/ui/Common';
+import { dbSaveHealthRecord, dbSaveReminder, dbToggleReminder } from '../services/dbSync';
 import { useAppStore } from '../store/useAppStore';
 
 export function VehicleHealthPage() {
@@ -17,31 +18,43 @@ export function VehicleHealthPage() {
   const vehRecords = healthRecords.filter((r) => !vehicle || r.vehicle_id === vehicle.id);
   const vehReminders = reminders.filter((r) => !vehicle || r.vehicle_id === vehicle.id);
 
-  const submitLog = (e: React.FormEvent) => {
+  const submitLog = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!vehicle || !title.trim()) return;
-    addHealthRecord({
+    const payload = {
       vehicle_id: vehicle.id,
       record_type: recordType,
       title: title.trim(),
       odometer_km: odometer ? Number(odometer) : null,
       notes: notes.trim(),
       recorded_at: new Date().toISOString().slice(0, 10),
-    });
+    };
+    const dbSaved = await dbSaveHealthRecord(payload).catch(() => null);
+    if (dbSaved) {
+      useAppStore.setState((s) => ({ healthRecords: [dbSaved, ...s.healthRecords] }));
+    } else {
+      addHealthRecord(payload);
+    }
     setTitle('');
     setOdometer('');
     setNotes('');
   };
 
-  const submitReminder = (e: React.FormEvent) => {
+  const submitReminder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!vehicle || !remTitle.trim()) return;
-    addReminder({
+    const payload = {
       vehicle_id: vehicle.id,
       title: remTitle.trim(),
       due_date: remDate,
-      status: 'upcoming',
-    });
+      status: 'upcoming' as const,
+    };
+    const dbSaved = await dbSaveReminder(payload).catch(() => null);
+    if (dbSaved) {
+      useAppStore.setState((s) => ({ reminders: [dbSaved, ...s.reminders] }));
+    } else {
+      addReminder(payload);
+    }
     setRemTitle('');
   };
 
@@ -122,7 +135,11 @@ export function VehicleHealthPage() {
                 <button
                   key={r.id}
                   type="button"
-                  onClick={() => toggleReminderStatus(r.id)}
+                  onClick={() => {
+                    const nextStatus = r.status === 'completed' ? 'upcoming' : 'completed';
+                    toggleReminderStatus(r.id);
+                    void dbToggleReminder(r.id, nextStatus);
+                  }}
                   className="surface-raised flex items-center justify-between gap-2 p-3 text-left text-[13px] hover:bg-[var(--bg-hover)]"
                 >
                   <span className="inline-flex items-center gap-2">

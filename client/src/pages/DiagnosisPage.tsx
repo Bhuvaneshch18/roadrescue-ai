@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Mic, MicOff, Upload, AlertOctagon, Wrench } from 'lucide-react';
 import { Badge, Button, Card, ErrorBanner, Field, inputCls } from '../components/ui/Common';
 import { apiFetch } from '../services/api';
+import { runClientSafetyTriage } from '../services/liveServices';
+import { dbSaveDiagnosis, dbSaveServiceRequest } from '../services/dbSync';
 import { useAppStore } from '../store/useAppStore';
 import type { DiagnosisReport } from '../types';
 
@@ -92,23 +94,44 @@ export function DiagnosisPage() {
         symptom_text: symptomText.trim() || `Attached photo: ${imagePreview?.name ?? 'warning indicator'}`,
         ...(imagePreview ? { image_base64: imagePreview.base64, image_mime_type: imagePreview.mime } : {}),
       };
-      const res = await apiFetch<{ source_engine: 'gemini' | 'rule_based_fallback'; report: Omit<DiagnosisReport, 'id' | 'created_at' | 'input_mode' | 'symptom_text' | 'source_engine'> }>('/api/diagnosis/preview', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+      let sourceEngine: 'gemini' | 'rule_based_fallback' = 'rule_based_fallback';
+      let result: Omit<DiagnosisReport, 'id' | 'created_at' | 'input_mode' | 'symptom_text' | 'source_engine'>;
+
+      const apiBase = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
+      const isHttpsRemoteApi = apiBase.startsWith('https://');
+      const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+      if (isHttpsRemoteApi || isLocalHost) {
+        try {
+          const res = await apiFetch<{ source_engine: 'gemini' | 'rule_based_fallback'; report: typeof result }>('/api/diagnosis/preview', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          sourceEngine = res.source_engine;
+          result = res.report;
+        } catch {
+          result = runClientSafetyTriage(payload.symptom_text, payload.vehicle_category);
+          sourceEngine = 'rule_based_fallback';
+        }
+      } else {
+        result = runClientSafetyTriage(payload.symptom_text, payload.vehicle_category);
+        sourceEngine = 'rule_based_fallback';
+      }
+
       const report: DiagnosisReport = {
         id: `diag_${Date.now()}`,
         created_at: new Date().toISOString(),
         vehicle_id: vehicle?.id ?? null,
         input_mode: inputMode,
         symptom_text: payload.symptom_text,
-        source_engine: res.source_engine,
-        ...res.report,
+        source_engine: sourceEngine,
+        ...result,
       };
       addDiagnosis(report);
       setActiveReport(report);
+      void dbSaveDiagnosis(report);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach diagnosis backend. Ensure Express server is running on port 4000.');
+      setError(err instanceof Error ? err.message : 'Could not analyze symptom.');
     } finally {
       setLoading(false);
     }
@@ -125,6 +148,7 @@ export function DiagnosisPage() {
       pickup_lat: 12.9716,
       pickup_lng: 77.5946,
     });
+    void dbSaveServiceRequest(req, vehicle?.id);
     navigate(`/app/requests/${req.id}`);
   };
 

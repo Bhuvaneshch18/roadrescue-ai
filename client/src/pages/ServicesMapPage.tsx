@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { MapPin } from 'lucide-react';
 import { Badge, Button, Card, ErrorBanner, inputCls } from '../components/ui/Common';
 import { ServiceMap, type MapMarkerItem } from '../components/maps/ServiceMap';
-import { apiFetch } from '../services/api';
+import { loadProvidersAndPoisLive } from '../services/liveServices';
+import { dbSaveServiceRequest } from '../services/dbSync';
 import { useAppStore } from '../store/useAppStore';
 import type { PoiItem, ProviderMatch, VehicleCategory } from '../types';
 
 export function ServicesMapPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { activeCategory, vehicles, selectedVehicleId, createRequest } = useAppStore();
+  const { activeCategory, vehicles, selectedVehicleId, createRequest, matchWeights } = useAppStore();
   const vehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? vehicles[0];
 
   const [vehicleCat, setVehicleCat] = useState<VehicleCategory>(vehicle?.category ?? activeCategory);
   const [serviceCat, setServiceCat] = useState(params.get('service') ?? 'mechanic');
   const [budget, setBudget] = useState<'budget' | 'standard' | 'premium'>('standard');
   const [poiFilter, setPoiFilter] = useState('all');
+  const [coords, setCoords] = useState<[number, number]>([12.9716, 77.5946]);
+  const [gpsLabel, setGpsLabel] = useState<string>('Bengaluru center (tap Use my GPS)');
   const [matches, setMatches] = useState<ProviderMatch[]>([]);
   const [pois, setPois] = useState<PoiItem[]>([]);
   const [dataSource, setDataSource] = useState<string>('');
@@ -26,17 +30,20 @@ export function ServicesMapPage() {
     setLoading(true);
     setError(null);
     try {
-      const [mRes, pRes] = await Promise.all([
-        apiFetch<{ matches: ProviderMatch[]; source: string }>(
-          `/api/providers?vehicle_category=${vehicleCat}&service_category=${serviceCat}&lat=12.9716&lng=77.5946&budget=${budget}`
-        ),
-        apiFetch<{ pois: PoiItem[] }>(`/api/pois?category=${poiFilter}`),
-      ]);
-      setMatches(mRes.matches);
-      setDataSource(mRes.source);
-      setPois(pRes.pois);
+      const res = await loadProvidersAndPoisLive({
+        vehicleCategory: vehicleCat,
+        serviceCategory: serviceCat,
+        lat: coords[0],
+        lng: coords[1],
+        budget,
+        poiFilter,
+        weights: matchWeights,
+      });
+      setMatches(res.matches);
+      setPois(res.pois);
+      setDataSource(res.source);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load providers. Ensure Express server is running.');
+      setError(err instanceof Error ? err.message : 'Unable to load providers.');
     } finally {
       setLoading(false);
     }
@@ -44,7 +51,25 @@ export function ServicesMapPage() {
 
   useEffect(() => {
     void loadData();
-  }, [vehicleCat, serviceCat, budget, poiFilter]);
+  }, [vehicleCat, serviceCat, budget, poiFilter, coords[0], coords[1]]);
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      setGpsLabel('Geolocation unavailable in this browser.');
+      return;
+    }
+    setGpsLabel('Locating…');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords([pos.coords.latitude, pos.coords.longitude]);
+        setGpsLabel(`Using GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`);
+      },
+      () => {
+        setGpsLabel('GPS denied — showing default corridor.');
+      },
+      { timeout: 6000 },
+    );
+  };
 
   const markers: MapMarkerItem[] = [
     ...matches.map((m) => ({
@@ -71,12 +96,13 @@ export function ServicesMapPage() {
       service_category: serviceCat,
       is_emergency: false,
       problem_description: `Matched booking request for ${serviceCat} (${vehicleCat}).`,
-      pickup_address: 'Bengaluru central pickup (update on tracking page)',
-      pickup_lat: 12.9716,
-      pickup_lng: 77.5946,
+      pickup_address: gpsLabel,
+      pickup_lat: coords[0],
+      pickup_lng: coords[1],
       provider_id: m.provider.id,
       provider_name: m.provider.business_name,
     });
+    void dbSaveServiceRequest(req, vehicle?.id);
     navigate(`/app/requests/${req.id}`);
   };
 
@@ -89,7 +115,14 @@ export function ServicesMapPage() {
             Hard eligibility gates run first (verified, category, EV HV cert, radius), then score formula <span className="font-code text-[var(--accent-ink)]">S = 0.30E + 0.20D + 0.20A + 0.15T + 0.15R</span>.
           </p>
         </div>
-        {dataSource === 'demo_seed' && <Badge tone="amber">Demo directory seed</Badge>}
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={useMyLocation}>
+            <MapPin size={14} aria-hidden="true" /> Use my GPS
+          </Button>
+          <Badge tone={dataSource === 'supabase_live' ? 'safe' : 'amber'}>
+            {dataSource === 'supabase_live' ? 'Live Supabase directory' : 'Demo providers + live POIs'}
+          </Badge>
+        </div>
       </div>
 
       <Card className="grid gap-3 sm:grid-cols-4">
@@ -122,11 +155,12 @@ export function ServicesMapPage() {
         </select>
       </Card>
 
+      <span className="text-[12px] text-[var(--ink-muted)]">{gpsLabel}</span>
       {error && <ErrorBanner title="Map loading error" message={error} />}
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <ServiceMap markers={markers} height={500} />
+          <ServiceMap center={coords} markers={markers} height={500} />
         </div>
 
         <div className="flex flex-col gap-3 lg:col-span-5">
