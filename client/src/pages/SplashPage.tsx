@@ -1,13 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, Moon, ShieldAlert, Sun } from 'lucide-react';
+import { Moon, ShieldAlert, Sun } from 'lucide-react';
 import { RescueStoryScene3D } from '../components/three/RescueStoryScene3D';
 import { Button } from '../components/ui/Common';
 import { useAppStore } from '../store/useAppStore';
 
 export function SplashPage() {
   const navigate = useNavigate();
-  const { onboardingComplete, theme, toggleTheme } = useAppStore();
+  const { theme, toggleTheme } = useAppStore();
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--ink-primary)]">
@@ -60,17 +60,10 @@ export function SplashPage() {
             <Button
               variant="primary"
               size="lg"
-              onClick={() => navigate(onboardingComplete ? '/app/dashboard' : '/auth')}
+              onClick={() => navigate('/auth')}
             >
-              {onboardingComplete ? 'Open cockpit' : 'Sign up or log in'}
+              Sign up or log in
             </Button>
-            <Link
-              to="/app/dashboard"
-              className="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent-ink)]"
-            >
-              Explore cockpit
-              <ChevronRight size={15} aria-hidden="true" />
-            </Link>
           </div>
         </motion.div>
 

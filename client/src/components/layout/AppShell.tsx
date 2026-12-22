@@ -48,7 +48,7 @@ export function AppShell() {
   const moreRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const { notifications, demoMode, sessionUser, activePortal, setActivePortal, theme, toggleTheme } = useAppStore();
+  const { notifications, sessionUser, activePortal, setActivePortal, theme, toggleTheme } = useAppStore();
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   useEffect(() => {
@@ -326,19 +326,9 @@ export function AppShell() {
       </main>
 
       <footer className="no-print mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-deep)] px-4 py-5 text-[12px] text-[var(--ink-muted)] sm:px-6">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3">
-          {demoMode && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-[var(--warning-border)] bg-[var(--bg-card)] px-3.5 py-2 text-[var(--ink-secondary)]">
-              <span>Demo workspace active (no OBD-II hardware connected). External AI and payment keys run in labelled sandbox mode.</span>
-              <Link to="/auth" className="font-medium text-[var(--accent-ink)] underline underline-offset-2">
-                {sessionUser ? 'Manage session' : 'Sign in with Supabase'}
-              </Link>
-            </div>
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>RoadRescue AI — Understand. Predict. Connect. Recover. Software-only platform.</span>
-            <span>Official emergency response (India): 112 unified, 108 ambulance, 1033 highway helpline.</span>
-          </div>
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
+          <span>RoadRescue AI — Understand. Predict. Connect. Recover. Software-only platform.</span>
+          <span>Official emergency response (India): 112 unified, 108 ambulance, 1033 highway helpline.</span>
         </div>
       </footer>
     </div>

@@ -133,31 +133,24 @@ export function App() {
             <Route path="/auth" element={<AuthPage />} />
 
             <Route element={<AppShell />}>
-              {/* Public / Emergency-safe Driver views (SOS MUST never block behind login) */}
-              <Route path="/app/dashboard" element={<DashboardPage />} />
-              <Route path="/app/vehicles" element={<VehiclesPage />} />
-              <Route path="/app/diagnose" element={<DiagnosisPage />} />
-              <Route path="/app/health" element={<VehicleHealthPage />} />
-              <Route path="/app/journey" element={<JourneyPage />} />
-              <Route path="/app/charging" element={<JourneyPage chargingFocus />} />
-              <Route path="/app/services" element={<ServicesMapPage />} />
-              <Route path="/app/parts" element={<SparePartsPage />} />
+              {/* Emergency SOS stays reachable without login */}
               <Route path="/app/sos" element={<SOSPage />} />
-              <Route path="/app/requests" element={<RequestsListPage />} />
-              <Route path="/app/requests/:id" element={<RequestDetailPage />} />
-              <Route path="/app/history" element={<RequestsListPage historyOnly />} />
-              <Route path="/app/notifications" element={<NotificationsPage />} />
-              <Route path="/app/insurance" element={<InsurancePage />} />
 
-              {/* Authenticated account settings — blocks direct unauthenticated URL access */}
-              <Route
-                path="/app/settings"
-                element={
-                  <RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}>
-                    <SettingsPage />
-                  </RouteGuard>
-                }
-              />
+              {/* All other Driver views require verified Supabase login */}
+              <Route path="/app/dashboard" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><DashboardPage /></RouteGuard>} />
+              <Route path="/app/vehicles" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><VehiclesPage /></RouteGuard>} />
+              <Route path="/app/diagnose" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><DiagnosisPage /></RouteGuard>} />
+              <Route path="/app/health" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><VehicleHealthPage /></RouteGuard>} />
+              <Route path="/app/journey" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><JourneyPage /></RouteGuard>} />
+              <Route path="/app/charging" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><JourneyPage chargingFocus /></RouteGuard>} />
+              <Route path="/app/services" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><ServicesMapPage /></RouteGuard>} />
+              <Route path="/app/parts" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><SparePartsPage /></RouteGuard>} />
+              <Route path="/app/requests" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><RequestsListPage /></RouteGuard>} />
+              <Route path="/app/requests/:id" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><RequestDetailPage /></RouteGuard>} />
+              <Route path="/app/history" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><RequestsListPage historyOnly /></RouteGuard>} />
+              <Route path="/app/notifications" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><NotificationsPage /></RouteGuard>} />
+              <Route path="/app/insurance" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><InsurancePage /></RouteGuard>} />
+              <Route path="/app/settings" element={<RouteGuard allowedRoles={['driver', 'provider', 'parts_business', 'admin']}><SettingsPage /></RouteGuard>} />
 
               {/* Role-restricted portals — strictly verified against live Supabase Auth + DB role */}
               <Route

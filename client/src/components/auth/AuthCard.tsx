@@ -138,13 +138,11 @@ export function AuthCard({
   nextPath = null,
   handleUrlCallbacks = false,
   onModeChange,
-  showDemoButton = true,
 }: {
   initialMode?: AuthMode;
   nextPath?: string | null;
   handleUrlCallbacks?: boolean;
   onModeChange?: (mode: AuthMode) => void;
-  showDemoButton?: boolean;
 }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
@@ -167,7 +165,7 @@ export function AuthCard({
   const isCallbackFlowRef = useRef(false);
   const redirectTimerRef = useRef<number | null>(null);
   const navigate = useNavigate();
-  const { setSessionUser, setActivePortal, setDemoMode, hydrateUserData } = useAppStore();
+  const { setSessionUser, setActivePortal, hydrateUserData } = useAppStore();
 
   useEffect(() => {
     return () => {
@@ -587,22 +585,6 @@ export function AuthCard({
               </Button>
             )}
           </form>
-
-          {showDemoButton && (
-            <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
-              <Button
-                variant="secondary"
-                size="md"
-                className="w-full"
-                onClick={() => {
-                  setDemoMode(true);
-                  navigate('/app/dashboard');
-                }}
-              >
-                Continue in labelled Demo Workspace
-              </Button>
-            </div>
-          )}
         </>
       )}
     </Card>
